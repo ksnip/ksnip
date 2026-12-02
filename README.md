@@ -73,7 +73,7 @@ Latest ksnip version contains following features:
 
 # Installing Binaries
 Binaries can be downloaded from the [Releases page](https://github.com/ksnip/ksnip/releases). 
-Currently, RPM, DEB, APT, Snap, Flatpak and AppImage for Linux, 
+Currently, RPM, DEB, APT, Zypper, Snap, Flatpak and AppImage for Linux, 
 zipped EXE for Windows and 
 APP for macOS in a DMG package are available.
 
@@ -153,6 +153,15 @@ $ sudo pacman -S ksnip
 If you want to build from the GIT repository, you can use the [AUR package](https://aur.archlinux.org/packages/ksnip-git/) (make sure you build the necessary dependencies too).
 ```
 $ yay -S ksnip-git kimageannotator-git kcolorpicker-git
+```
+</details>
+
+<details>
+  <summary>openSUSE</summary>
+
+Ksnip is in the [official repositories](https://software.opensuse.org/package/ksnip), so you can install it directly via zypper.
+```
+$ sudo zypper install ksnip
 ```
 </details>
 

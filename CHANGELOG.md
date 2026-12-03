@@ -6,7 +6,7 @@
 * New: Add Application Theme setting with System, Light and Dark color schemes. ([#1125](https://github.com/ksnip/ksnip/issues/1125))
 
 * Fixed: Cannot compile from source, kImageAnnotatorConfig not found despite being built and installed. ([#1027](https://github.com/ksnip/ksnip/issues/1027))
-* Fixed: Dark theme leaves the window title bar light on Windows. ([#981](https://github.com/ksnip/ksnip/issues/981))
+* Fixed: On Windows, dark mode left the window title bar light and the System theme did not follow the OS dark mode setting. ([#981](https://github.com/ksnip/ksnip/issues/981))
 * Fixed: Impossible to use by multiple users on the same machine. ([#975](https://github.com/ksnip/ksnip/issues/975))
 * New kImageAnnotator: Allow copying items between tabs. ([#318](https://github.com/ksnip/kImageAnnotator/issues/318))
 * New kImageAnnotator: CTRL + A does not select all text typed. ([#198](https://github.com/ksnip/kImageAnnotator/issues/198))

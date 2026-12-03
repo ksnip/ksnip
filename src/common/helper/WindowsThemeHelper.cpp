@@ -20,6 +20,7 @@
 #include "WindowsThemeHelper.h"
 
 #include <QEvent>
+#include <QSettings>
 #include <QWidget>
 
 #include <windows.h>
@@ -40,6 +41,23 @@ WindowsThemeHelper::WindowsThemeHelper(bool dark, QObject *parent) :
 	QObject(parent),
 	mDark(dark)
 {
+}
+
+bool WindowsThemeHelper::systemUsesDarkTheme()
+{
+	// Keep the platform colors when a high contrast theme is active, the
+	// accessibility setting takes precedence over the dark mode preference.
+	HIGHCONTRASTW highContrast = {};
+	highContrast.cbSize = sizeof(highContrast);
+	if (SystemParametersInfoW(SPI_GETHIGHCONTRAST, static_cast<UINT>(sizeof(highContrast)), &highContrast, 0)
+		&& (highContrast.dwFlags & HCF_HIGHCONTRASTON) != 0) {
+		return false;
+	}
+
+	const QSettings personalize(
+		QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
+		QSettings::NativeFormat);
+	return personalize.value(QStringLiteral("AppsUseLightTheme"), 1).toInt() == 0;
 }
 
 bool WindowsThemeHelper::eventFilter(QObject *watched, QEvent *event)

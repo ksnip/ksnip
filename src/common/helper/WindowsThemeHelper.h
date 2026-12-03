@@ -30,6 +30,8 @@ class WindowsThemeHelper : public QObject
 public:
 	explicit WindowsThemeHelper(bool dark, QObject *parent = nullptr);
 
+	static bool systemUsesDarkTheme();
+
 protected:
 	bool eventFilter(QObject *watched, QEvent *event) override;
 

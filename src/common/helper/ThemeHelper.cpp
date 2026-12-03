@@ -19,11 +19,26 @@
 
 #include "ThemeHelper.h"
 
+#ifdef Q_OS_WIN
+#include "WindowsThemeHelper.h"
+#endif
+
 #include <QStyle>
 #include <QStyleFactory>
 
 void ThemeHelper::apply(Theme theme, const QString &applicationStyle, QApplication &app)
 {
+#ifdef Q_OS_WIN
+	// The Windows window frame is drawn by the window manager and does not
+	// follow the application palette, so the immersive dark mode attribute has
+	// to be set on every top level window explicitly.
+	if (theme == Theme::Dark) {
+		app.installEventFilter(new WindowsThemeHelper(true, &app));
+	} else if (theme == Theme::Light) {
+		app.installEventFilter(new WindowsThemeHelper(false, &app));
+	}
+#endif
+
 	switch (theme) {
 		case Theme::Dark:
 			app.setStyle(QStyleFactory::create(QLatin1String("Fusion")));

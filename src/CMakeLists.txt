@@ -47,6 +47,7 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/common/helper/RectHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/EnumTranslator.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/FileDialogFilterHelper.cpp
+	${CMAKE_SOURCE_DIR}/src/common/helper/ThemeHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/loader/IconLoader.cpp
 	${CMAKE_SOURCE_DIR}/src/common/handler/DelayHandler.cpp
 	${CMAKE_SOURCE_DIR}/src/common/handler/IDelayHandler.h
@@ -215,6 +216,7 @@ elseif (WIN32)
                 ${CMAKE_SOURCE_DIR}/src/gui/globalHotKeys/KeySequenceToWinKeyCodeTranslator.cpp
                 ${CMAKE_SOURCE_DIR}/src/gui/modelessWindows/ocrWindow/WinOcrWindow.cpp
                 ${CMAKE_SOURCE_DIR}/src/gui/modelessWindows/ocrWindow/WinOcrWindowCreator.cpp
+				${CMAKE_SOURCE_DIR}/src/common/helper/WindowsThemeHelper.cpp
 				${CMAKE_SOURCE_DIR}/src/plugins/WinPluginLoader.cpp
 				${CMAKE_SOURCE_DIR}/src/plugins/searchPathProvider/WinPluginSearchPathProvider.cpp
 				)

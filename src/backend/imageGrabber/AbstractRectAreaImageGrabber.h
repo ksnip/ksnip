@@ -59,7 +59,7 @@ protected slots:
 
 private:
     AbstractSnippingArea* mSnippingArea;
-	bool mFreezeImageWhileSnipping;
+	bool mFreezeImageWhileSnipping = false;
 
 	void openSnippingArea();
 	void connectSnippingAreaCancel();

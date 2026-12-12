@@ -5,6 +5,7 @@ enable_testing()
 set(UNITTEST_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/backend/recentImages/RecentImagesPathStoreTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/backend/commandLine/CommandLineCaptureHandlerTests.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/backend/imageGrabber/AbstractRectAreaImageGrabberTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/common/helper/PathHelperTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/common/platform/PlatformCheckerTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/actions/ActionTests.cpp

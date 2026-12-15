@@ -27,8 +27,7 @@
 
 AbstractRectAreaImageGrabber::AbstractRectAreaImageGrabber(AbstractSnippingArea *snippingArea, const QSharedPointer<IConfig> &config) :
 	AbstractImageGrabber(config),
-	mSnippingArea(snippingArea),
-    mFreezeImageWhileSnipping(mConfig->freezeImageWhileSnippingEnabled())
+	mSnippingArea(snippingArea)
 {
     Q_ASSERT(mSnippingArea != nullptr);
 
@@ -45,6 +44,7 @@ void AbstractRectAreaImageGrabber::grabImage(CaptureModes captureMode, bool capt
     setIsCaptureCursorEnabled(captureCursor);
     setCaptureDelay(delay);
     setCaptureMode(captureMode);
+	mFreezeImageWhileSnipping = mConfig->freezeImageWhileSnippingEnabled();
 
     if (isRectAreaCaptureWithoutBackground()) {
         openSnippingAreaWithoutBackground();

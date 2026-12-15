@@ -8,6 +8,13 @@ on:
       - "v*"
   pull_request:
   
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   test-windows:
     runs-on: windows-2022
@@ -66,6 +73,8 @@ jobs:
     if: ${{ github.event_name == 'push' }}
     runs-on: windows-2022
     needs: test-windows
+    permissions:
+      contents: write
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -137,6 +146,8 @@ jobs:
     if: ${{ github.event_name == 'push' }}
     runs-on: windows-2022
     needs: test-windows
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4

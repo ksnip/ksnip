@@ -8,6 +8,9 @@ on:
             - "v*"
     pull_request:
 
+permissions:
+    contents: read
+
 jobs:
     test-macos:
         runs-on: macos-15
@@ -55,6 +58,8 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         runs-on: macos-15
         needs: test-macos
+        permissions:
+            contents: write
         env:
             QT_VERSION: "6.8"
         steps:

@@ -8,6 +8,9 @@ on:
       - "v*"
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test-linux:
     runs-on: ubuntu-latest
@@ -69,6 +72,8 @@ jobs:
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-22.04
     needs: test-linux
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -136,6 +141,8 @@ jobs:
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     needs: test-linux
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -203,6 +210,8 @@ jobs:
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     needs: test-linux
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -47,11 +47,12 @@ protected:
     QRect selectedSnippingAreaRect() const;
 	QPixmap snippingAreaBackground() const;
 	QPixmap getScreenshotFromRect(const QRect &rect) const;
-	QPixmap getScreenshot() const;
+	virtual QPixmap getScreenshot() const;
 	virtual QPixmap getScreenshotFromBackground() const;
 	void setCaptureRectFromCorrectSource();
 	virtual bool isSnippingAreaBackgroundTransparent() const;
 	virtual CursorDto getCursorWithPosition() const = 0;
+	virtual CursorDto getCursorRelativeToScreenshot() const;
 
 protected slots:
 	void prepareGrab();
@@ -59,7 +60,7 @@ protected slots:
 
 private:
     AbstractSnippingArea* mSnippingArea;
-	bool mFreezeImageWhileSnipping;
+	bool mFreezeImageWhileSnipping = false;
 
 	void openSnippingArea();
 	void connectSnippingAreaCancel();
@@ -69,7 +70,6 @@ private:
 	CursorDto getCursorImageWithPositionFromCorrectSource() const;
 	bool isRectAreaCaptureWithBackground() const;
 	bool isRectAreaCaptureWithoutBackground() const;
-	CursorDto getCursorRelativeToScreenshot() const;
     void storeCursorForPostProcessing(const QRect &screenRect);
 };
 

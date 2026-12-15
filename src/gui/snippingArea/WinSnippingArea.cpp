@@ -63,7 +63,11 @@ void WinSnippingArea::setFullScreen()
         QWidget::show();
         setGeometry(QApplication::desktop()->geometry());
     } else if (!mIsFullScreenSizeSet) {
-        setGeometry(mFullScreenRect);
+        // setGeometry() expects device-independent pixels, but mFullScreenRect
+        // comes from GetSystemMetrics(), which returns physical pixels for this
+        // DPI-aware process. Use the logical desktop geometry instead so the
+        // overlay covers the screen at any Windows scale factor (see #966/#1023).
+        setGeometry(QApplication::desktop()->geometry());
         mIsFullScreenSizeSet = true;
     }
 

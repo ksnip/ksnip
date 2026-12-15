@@ -8,9 +8,16 @@ on:
             - "v*"
     pull_request:
 
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
 jobs:
     test-macos:
-        runs-on: macos-14
+        runs-on: macos-15
         env:
             QT_VERSION: "6.8"
         steps:
@@ -53,8 +60,10 @@ jobs:
 
     package-dmg:
         if: ${{ github.event_name == 'push' }}
-        runs-on: macos-14
+        runs-on: macos-15
         needs: test-macos
+        permissions:
+            contents: write
         env:
             QT_VERSION: "6.8"
         steps:

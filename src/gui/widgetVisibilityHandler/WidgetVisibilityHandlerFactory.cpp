@@ -19,8 +19,6 @@
 
 #include "WidgetVisibilityHandlerFactory.h"
 
-#include <QGuiApplication>
-
 WidgetVisibilityHandler *WidgetVisibilityHandlerFactory::create(QWidget *widget, const QSharedPointer<IPlatformChecker> &platformChecker)
 {
 #if defined(UNIX_X11)
@@ -30,8 +28,7 @@ WidgetVisibilityHandler *WidgetVisibilityHandlerFactory::create(QWidget *widget,
 	// does work, so only use the GNOME handler for a native Wayland Qt platform.
 	// Otherwise an already existing editor gets raised but never takes keyboard
 	// focus (see #1197).
-	const bool isNativeWayland = QGuiApplication::platformName() == QLatin1String("wayland");
-	if (platformChecker->isWayland() && platformChecker->isGnome() && isNativeWayland) {
+	if (platformChecker->isWayland() && platformChecker->isGnome() && platformChecker->isNativeWayland()) {
 		return new GnomeWaylandWidgetVisibilityHandler(widget);
 	} else {
 		return new WidgetVisibilityHandler(widget);

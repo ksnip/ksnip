@@ -39,6 +39,7 @@ public:
 
     bool isX11() override;
     bool isWayland() override;
+    bool isNativeWayland() override;
     bool isKde() override;
     bool isGnome() override;
     bool isSnap() override;

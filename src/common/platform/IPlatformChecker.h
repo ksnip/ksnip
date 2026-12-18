@@ -28,6 +28,7 @@ public:
 
 	virtual bool isX11() = 0;
 	virtual bool isWayland() = 0;
+	virtual bool isNativeWayland() = 0;
 	virtual bool isKde() = 0;
 	virtual bool isGnome() = 0;
 	virtual bool isSnap() = 0;

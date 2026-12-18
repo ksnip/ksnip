@@ -19,6 +19,8 @@
 
 #include "PlatformChecker.h"
 
+#include <QGuiApplication>
+
 PlatformChecker::PlatformChecker(const QSharedPointer<ICommandRunner> &commandRunner) :
 	mCommandRunner(commandRunner),
 	mEnvironment(Environment::Unknown),
@@ -42,6 +44,11 @@ bool PlatformChecker::isWayland()
 {
 	checkPlatform();
     return mPlatform == Platform::Wayland;
+}
+
+bool PlatformChecker::isNativeWayland()
+{
+	return QGuiApplication::platformName().startsWith(QLatin1String("wayland"));
 }
 
 bool PlatformChecker::isKde()

@@ -37,7 +37,8 @@ QRect WinWrapper::getActiveWindowRect() const
 
     DwmGetWindowAttribute(handle, DWMWA_EXTENDED_FRAME_BOUNDS, &frame, sizeof(RECT));
 
-    return {QPoint(frame.left, frame.top), QPoint(frame.right, frame.bottom)};
+    // RECT right/bottom are exclusive, while the QRect(QPoint, QPoint) constructor treats bottom right as inclusive
+    return {frame.left, frame.top, frame.right - frame.left, frame.bottom - frame.top};
 }
 
 CursorDto WinWrapper::getCursorWithPosition() const

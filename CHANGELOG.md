@@ -8,6 +8,7 @@
 * Fixed: Cannot compile from source, kImageAnnotatorConfig not found despite being built and installed. ([#1027](https://github.com/ksnip/ksnip/issues/1027))
 * Fixed: On Windows, dark mode left the window title bar light and the System theme did not follow the OS dark mode setting. ([#981](https://github.com/ksnip/ksnip/issues/981))
 * Fixed: Impossible to use by multiple users on the same machine. ([#975](https://github.com/ksnip/ksnip/issues/975))
+* Fixed: Opens a new window for each capture on Wayland when started with a capture argument, e.g. `ksnip -r`. ([#728](https://github.com/ksnip/ksnip/issues/728))
 * New kImageAnnotator: Allow copying items between tabs. ([#318](https://github.com/ksnip/kImageAnnotator/issues/318))
 * New kImageAnnotator: CTRL + A does not select all text typed. ([#198](https://github.com/ksnip/kImageAnnotator/issues/198))
 * New kImageAnnotator: Open text edit mode when double-click on textbox figure in Text tool. ([#180](https://github.com/ksnip/kImageAnnotator/issues/180))

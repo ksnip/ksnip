@@ -158,6 +158,15 @@ void MainWindow::captureScreenshot(CaptureModes captureMode, bool captureCursor,
 	mImageGrabber->grabImage(captureMode, captureCursor, delay);
 }
 
+void MainWindow::requestCapture(CaptureModes captureMode, bool captureCursor, int delay)
+{
+	if(!mCaptureHandler->canTakeNew()){
+		return;
+	}
+
+	captureScreenshot(captureMode, captureCursor, delay);
+}
+
 void MainWindow::quit()
 {
 	if(!mCaptureHandler->canClose()){

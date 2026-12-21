@@ -43,10 +43,15 @@ protected:
 	void grab() override;
 
 private:
-	int mRequestTokenCounter;
+	// Shared by all grabber instances: the portal derives the request object path from the
+	// sender and the handle token, so two instances using the same token would both receive
+	// the other's response.
+	static int sRequestTokenCounter;
+	QString mPendingRequestPath;
     HdpiScaler mHdpiScaler;
 
-	QString getRequestToken();
+	static QString getRequestToken();
+	void disconnectFromPendingRequest();
 
     static QString getPathToScreenshot(const QVariantMap &results);
     static bool isTemporaryImage(const QString &path);

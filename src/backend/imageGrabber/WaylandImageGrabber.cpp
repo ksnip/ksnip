@@ -19,9 +19,10 @@
 
 #include "WaylandImageGrabber.h"
 
+int WaylandImageGrabber::sRequestTokenCounter = 1;
+
 WaylandImageGrabber::WaylandImageGrabber(const QSharedPointer<IConfig> &config) :
-	AbstractImageGrabber(config),
-	mRequestTokenCounter(1)
+	AbstractImageGrabber(config)
 {
 	addSupportedCaptureMode(CaptureModes::RectArea);
 	addSupportedCaptureMode(CaptureModes::LastRectArea);
@@ -56,6 +57,8 @@ QDBusMessage WaylandImageGrabber::getDBusMessage()
 
 void WaylandImageGrabber::gotScreenshotResponse(uint response, const QVariantMap& results)
 {
+	disconnectFromPendingRequest();
+
 	if (isResponseValid(response, results)) {
         auto path = getPathToScreenshot(results);
         auto screenshot = createPixmapFromPath(path);
@@ -108,8 +111,8 @@ QString WaylandImageGrabber::getPathToScreenshot(const QVariantMap &results)
 
 QString WaylandImageGrabber::getRequestToken()
 {
-	mRequestTokenCounter += 1;
-	return QString("u%1").arg(mRequestTokenCounter);
+	sRequestTokenCounter += 1;
+	return QString("u%1").arg(sRequestTokenCounter);
 }
 
 bool WaylandImageGrabber::isInteractiveCapture() const
@@ -120,15 +123,35 @@ bool WaylandImageGrabber::isInteractiveCapture() const
 void WaylandImageGrabber::portalResponse(QDBusPendingCallWatcher *watcher)
 {
     QDBusPendingReply<QDBusObjectPath> reply = *watcher;
+    watcher->deleteLater();
 
     if (reply.isError()) {
         qCritical("Error: %s", qPrintable(reply.error().message()));
     } else {
+        disconnectFromPendingRequest();
+        mPendingRequestPath = reply.value().path();
         QDBusConnection::sessionBus().connect(QString(),
-                                              reply.value().path(),
+                                              mPendingRequestPath,
                                               QLatin1String("org.freedesktop.portal.Request"),
                                               QLatin1String("Response"),
                                               this,
                                               SLOT(gotScreenshotResponse(uint,QVariantMap)));
     }
+}
+
+void WaylandImageGrabber::disconnectFromPendingRequest()
+{
+    // A request object only ever sends one Response, stay subscribed and a later request
+    // that ends up on the same object path would be delivered to this instance as well.
+    if (mPendingRequestPath.isEmpty()) {
+        return;
+    }
+
+    QDBusConnection::sessionBus().disconnect(QString(),
+                                             mPendingRequestPath,
+                                             QLatin1String("org.freedesktop.portal.Request"),
+                                             QLatin1String("Response"),
+                                             this,
+                                             SLOT(gotScreenshotResponse(uint,QVariantMap)));
+    mPendingRequestPath.clear();
 }

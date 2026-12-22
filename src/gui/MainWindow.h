@@ -72,6 +72,7 @@ public:
 	void showHidden();
     void showDefault();
     void captureScreenshot(CaptureModes captureMode, bool captureCursor, int delay);
+	void requestCapture(CaptureModes captureMode, bool captureCursor, int delay);
 	void resizeToContent() override;
 	bool isWindowMaximized() override;
 	void processImage(const CaptureDto &capture) override;

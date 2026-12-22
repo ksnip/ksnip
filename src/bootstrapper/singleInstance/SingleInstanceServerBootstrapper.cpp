@@ -73,7 +73,7 @@ void SingleInstanceServerBootstrapper::processData(const QByteArray &data)
 void SingleInstanceServerBootstrapper::capture(const SingleInstanceParameter &parameter) const
 {
 	mLogger->log(QLatin1String("Single instance server was request to take screenshot"));
-	mMainWindow->captureScreenshot(parameter.captureMode, parameter.captureCursor, parameter.delay);
+	mMainWindow->requestCapture(parameter.captureMode, parameter.captureCursor, parameter.delay);
 }
 
 void SingleInstanceServerBootstrapper::show() const

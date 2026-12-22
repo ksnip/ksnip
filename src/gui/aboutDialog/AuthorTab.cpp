@@ -25,18 +25,18 @@ AuthorTab::AuthorTab()
 	mContent = new QLabel();
 	mContent->setText(
 		           QLatin1String("<b>") + tr("The Authors:") + QLatin1String("</b><br>") +
-				   QLatin1String("Damir Porobic ") + createEmailEntry(QLatin1String("damir.porobic@gmx.com")) + QLatin1String("<br>") +
-				   QLatin1String("Stefan Comanescu") + createEmailEntry(QLatin1String("fnkabit@gmail.com")) + QLatin1String("<br><br>") +
+				   QString::fromUtf8("Damir Porobic ") + createEmailEntry(QString::fromUtf8("damir.porobic@gmx.com")) + QLatin1String("<br>") +
+				   QString::fromUtf8("Stefan Comanescu") + createEmailEntry(QString::fromUtf8("fnkabit@gmail.com")) + QLatin1String("<br><br>") +
 				   QLatin1String("<b>") + tr("Contributors:") + QLatin1String("</b><br>") +
-				   createContributorEntry(QLatin1String("Galileo Sartor"), tr("Snap & Flatpak Support")) +
-				   createContributorEntry(QLatin1String("Luis Vásquez"), tr("Spanish Translation"), QLatin1String("lvaskz@protonmail.com")) +
-				   createContributorEntry(QLatin1String("Heimen Stoffels"), tr("Dutch Translation"), QLatin1String("vistausss@outlook.com")) +
-				   createContributorEntry(QLatin1String("Yury Martynov"), tr("Russian Translation"), QLatin1String("email@linxon.ru")) +
-				   createContributorEntry(QLatin1String("Allan Nordhøy"), tr("Norwegian Bokmål Translation"), QLatin1String("epost@anotheragency.no")) +
-				   createContributorEntry(QLatin1String("4goodapp"), tr("French Translation")) +
-				   createContributorEntry(QLatin1String("epsiloneridani"), tr("Polish Translation")) +
-				   createContributorEntry(QLatin1String("YAMADA Shinichirou, maboroshin"), tr("Japanese Translation")) +
-				   createContributorEntry(QLatin1String("Milo Ivir, milotype"), tr("Croatian Translation"), QLatin1String("mail@milotype.de"))
+				   createContributorEntry(QString::fromUtf8("Galileo Sartor"), tr("Snap & Flatpak Support")) +
+				   createContributorEntry(QString::fromUtf8("Luis Vásquez"), tr("Spanish Translation"), QString::fromUtf8("lvaskz@protonmail.com")) +
+				   createContributorEntry(QString::fromUtf8("Heimen Stoffels"), tr("Dutch Translation"), QString::fromUtf8("vistausss@outlook.com")) +
+				   createContributorEntry(QString::fromUtf8("Yury Martynov"), tr("Russian Translation"), QString::fromUtf8("email@linxon.ru")) +
+				   createContributorEntry(QString::fromUtf8("Allan Nordhøy"), tr("Norwegian Bokmål Translation"), QString::fromUtf8("epost@anotheragency.no")) +
+				   createContributorEntry(QString::fromUtf8("4goodapp"), tr("French Translation")) +
+				   createContributorEntry(QString::fromUtf8("epsiloneridani"), tr("Polish Translation")) +
+				   createContributorEntry(QString::fromUtf8("YAMADA Shinichirou, maboroshin"), tr("Japanese Translation")) +
+				   createContributorEntry(QString::fromUtf8("Milo Ivir, milotype"), tr("Croatian Translation"), QString::fromUtf8("mail@milotype.de"))
 	);
 	mContent->setTextFormat(Qt::RichText);
 	mContent->setTextInteractionFlags(Qt::TextBrowserInteraction);

@@ -165,6 +165,7 @@ void MainWindow::quit()
 	}
 
 	mTrayIcon->hide();
+	hide(); // Workaround for heap corruption in QtWayland when an active window is destroyed on exit
 	QCoreApplication::exit(0);
 }
 

@@ -29,10 +29,10 @@ AuthorTab::AuthorTab()
 				   QLatin1String("Stefan Comanescu") + createEmailEntry(QLatin1String("fnkabit@gmail.com")) + QLatin1String("<br><br>") +
 				   QLatin1String("<b>") + tr("Contributors:") + QLatin1String("</b><br>") +
 				   createContributorEntry(QLatin1String("Galileo Sartor"), tr("Snap & Flatpak Support")) +
-				   createContributorEntry(QLatin1String("Luis Vásquez"), tr("Spanish Translation"), QLatin1String("lvaskz@protonmail.com")) +
+				   createContributorEntry(QString::fromUtf8("Luis Vásquez"), tr("Spanish Translation"), QLatin1String("lvaskz@protonmail.com")) +
 				   createContributorEntry(QLatin1String("Heimen Stoffels"), tr("Dutch Translation"), QLatin1String("vistausss@outlook.com")) +
 				   createContributorEntry(QLatin1String("Yury Martynov"), tr("Russian Translation"), QLatin1String("email@linxon.ru")) +
-				   createContributorEntry(QLatin1String("Allan Nordhøy"), tr("Norwegian Bokmål Translation"), QLatin1String("epost@anotheragency.no")) +
+				   createContributorEntry(QString::fromUtf8("Allan Nordhøy"), tr("Norwegian Bokmål Translation"), QLatin1String("epost@anotheragency.no")) +
 				   createContributorEntry(QLatin1String("4goodapp"), tr("French Translation")) +
 				   createContributorEntry(QLatin1String("epsiloneridani"), tr("Polish Translation")) +
 				   createContributorEntry(QLatin1String("YAMADA Shinichirou, maboroshin"), tr("Japanese Translation")) +

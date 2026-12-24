@@ -57,7 +57,7 @@ void SingleInstanceServerBootstrapper::processData(const QByteArray &data)
                 mLogger->log(QLatin1String("Edit triggered with image received as byte array"));
                 QPixmap pixmap;
                 pixmap.loadFromData(parameter.imageAsByteArray);
-                mMainWindow->processCapture(CaptureDto(pixmap));
+                mMainWindow->requestEdit(CaptureDto(pixmap));
             } else {
                 mLogger->log(QLatin1String("Edit triggered with image received as image path"));
                 processImage(parameter.imagePath);
@@ -87,5 +87,5 @@ void SingleInstanceServerBootstrapper::processImage(const QString &imagePath)
 	mLogger->log(QString("Single instance server was request to open image %1.").arg(imagePath));
 	QPixmap pixmap(imagePath);
 	auto captureDto = CaptureFromFileDto(pixmap, imagePath);
-	mMainWindow->processCapture(captureDto);
+	mMainWindow->requestEdit(captureDto);
 }

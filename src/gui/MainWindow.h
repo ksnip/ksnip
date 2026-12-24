@@ -73,6 +73,7 @@ public:
     void showDefault();
     void captureScreenshot(CaptureModes captureMode, bool captureCursor, int delay);
 	void requestCapture(CaptureModes captureMode, bool captureCursor, int delay);
+	void requestEdit(const CaptureDto &capture);
 	void resizeToContent() override;
 	bool isWindowMaximized() override;
 	void processImage(const CaptureDto &capture) override;
@@ -181,6 +182,7 @@ private slots:
 	void capturePostProcessing();
 	void loadImageFromFile(const QString &path);
 	void loadImageFromPixmap(const QPixmap &pixmap);
+	void loadCapture(const CaptureDto &capture);
 	void sessionFinished();
 	void captureCanceled();
 	void showPinWindow();

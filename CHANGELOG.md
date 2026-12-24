@@ -8,6 +8,7 @@
 * Fixed: Cannot compile from source, kImageAnnotatorConfig not found despite being built and installed. ([#1027](https://github.com/ksnip/ksnip/issues/1027))
 * Fixed: On Windows, dark mode left the window title bar light and the System theme did not follow the OS dark mode setting. ([#981](https://github.com/ksnip/ksnip/issues/981))
 * Fixed: Impossible to use by multiple users on the same machine. ([#975](https://github.com/ksnip/ksnip/issues/975))
+* Fixed: Save As overwrites an existing image without asking when the name is entered without a file extension.
 * Fixed: Opens a new window for each capture on Wayland when started with a capture argument, e.g. `ksnip -r`. ([#728](https://github.com/ksnip/ksnip/issues/728))
 * Fixed: User not prompted to save when a capture is requested through the running instance without tabs. ([#357](https://github.com/ksnip/ksnip/issues/357))
 * Fixed: Unicode characters in About dialog use wrong encoding. ([#883](https://github.com/ksnip/ksnip/issues/883))

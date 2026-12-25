@@ -107,6 +107,16 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
         menu->addAction(action);
     }
 
+    if (isCaptureModeSupported(captureModes, CaptureModes::Scrolling)) {
+        auto action = createAction(
+                EnumTranslator::instance()->toTranslatedString(CaptureModes::Scrolling),
+                tr("Capture a selected area while scrolling, then stitch the frames"),
+                iconLoader->loadForTheme(QLatin1String("scrolling.svg")),
+                CaptureModes::Scrolling,
+                QKeySequence(Qt::SHIFT | Qt::Key_S));
+        menu->addAction(action);
+    }
+
     if (isCaptureModeSupported(captureModes, CaptureModes::Portal)) {
         auto action = createAction(
 				EnumTranslator::instance()->toTranslatedString(CaptureModes::Portal),

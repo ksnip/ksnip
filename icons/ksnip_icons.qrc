@@ -17,6 +17,7 @@
     <file>light/lastRect.svg</file>
     <file>light/activeWindow.svg</file>
     <file>light/windowUnderCursor.svg</file>
+    <file>light/scrolling.svg</file>
     <file>light/fullScreen.svg</file>
     <file>light/pin.svg</file>
     <file>light/wayland.svg</file>
@@ -38,6 +39,7 @@
     <file>dark/lastRect.svg</file>
     <file>dark/activeWindow.svg</file>
     <file>dark/windowUnderCursor.svg</file>
+    <file>dark/scrolling.svg</file>
     <file>dark/fullScreen.svg</file>
     <file>dark/pin.svg</file>
     <file>dark/wayland.svg</file>

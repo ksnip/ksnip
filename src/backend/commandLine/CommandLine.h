@@ -38,6 +38,7 @@ public:
     bool isCurrentScreenSet() const;
     bool isActiveWindowSet() const;
     bool isWindowsUnderCursorSet() const;
+    bool isScrollingSet() const;
     bool isPortalSet() const;
     bool isDelaySet() const;
     bool isCursorSet() const;
@@ -58,6 +59,7 @@ private:
     QCommandLineOption *mCurrentScreenOption = nullptr;
     QCommandLineOption *mActiveWindowOption = nullptr;
     QCommandLineOption *mWindowUnderCursorOption = nullptr;
+    QCommandLineOption *mScrollingOption = nullptr;
     QCommandLineOption *mPortalOption = nullptr;
     QCommandLineOption *mDelayOption = nullptr;
     QCommandLineOption *mCursorOption = nullptr;

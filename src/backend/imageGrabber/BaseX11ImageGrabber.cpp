@@ -29,6 +29,7 @@ BaseX11ImageGrabber::BaseX11ImageGrabber(X11Wrapper *x11Wrapper, const QSharedPo
 	addSupportedCaptureMode(CaptureModes::FullScreen);
 	addSupportedCaptureMode(CaptureModes::CurrentScreen);
 	addSupportedCaptureMode(CaptureModes::ActiveWindow);
+	addSupportedCaptureMode(CaptureModes::Scrolling);
 }
 
 BaseX11ImageGrabber::~BaseX11ImageGrabber()

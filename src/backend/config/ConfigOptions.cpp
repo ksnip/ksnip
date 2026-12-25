@@ -579,6 +579,11 @@ QString ConfigOptions::windowUnderCursorHotKeyString()
 	return hotKeysSectionString() + QLatin1String("WindowUnderCursorHotKey");
 }
 
+QString ConfigOptions::scrollingHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("ScrollingHotKey");
+}
+
 QString ConfigOptions::portalHotKeyString()
 {
 	return hotKeysSectionString() + QLatin1String("PortalHotKey");

@@ -1338,6 +1338,20 @@ void Config::setWindowUnderCursorHotKey(const QKeySequence &keySequence)
 	emit hotKeysChanged();
 }
 
+QKeySequence Config::scrollingHotKey() const
+{
+	return loadValue(ConfigOptions::scrollingHotKeyString(), QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_S)).value<QKeySequence>();
+}
+
+void Config::setScrollingHotKey(const QKeySequence &keySequence)
+{
+	if (scrollingHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::scrollingHotKeyString(), keySequence);
+	emit hotKeysChanged();
+}
+
 QKeySequence Config::portalHotKey() const
 {
 	return loadValue(ConfigOptions::portalHotKeyString(), QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_T)).value<QKeySequence>();

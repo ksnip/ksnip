@@ -75,6 +75,8 @@ CaptureModes SingleInstanceParameterTranslator::getCaptureMode(const QByteArray 
 		return CaptureModes::CurrentScreen;
 	} else if (captureMode == QByteArray("activeWindow")) {
 		return CaptureModes::ActiveWindow;
+	} else if (captureMode == QByteArray("scrolling")) {
+		return CaptureModes::Scrolling;
 	} else if (captureMode == QByteArray("portal")) {
         return CaptureModes::Portal;
     } else {
@@ -135,6 +137,8 @@ QByteArray SingleInstanceParameterTranslator::getCaptureModeParameter(const Capt
 			return {"activeWindow"};
 		case CaptureModes::WindowUnderCursor:
 			return {"windowUnderCursor"};
+		case CaptureModes::Scrolling:
+			return {"scrolling"};
         case CaptureModes::Portal:
             return {"portal"};
 		default:

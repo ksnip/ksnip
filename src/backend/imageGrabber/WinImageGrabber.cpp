@@ -28,6 +28,7 @@ WinImageGrabber::WinImageGrabber(const QSharedPointer<IConfig> &config) :
 	addSupportedCaptureMode(CaptureModes::FullScreen);
 	addSupportedCaptureMode(CaptureModes::ActiveWindow);
 	addSupportedCaptureMode(CaptureModes::CurrentScreen);
+	addSupportedCaptureMode(CaptureModes::Scrolling);
 }
 
 QRect WinImageGrabber::activeWindowRect() const

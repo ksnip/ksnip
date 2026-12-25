@@ -115,6 +115,7 @@ public:
 	static QString currentScreenHotKeyString();
 	static QString activeWindowHotKeyString();
 	static QString windowUnderCursorHotKeyString();
+	static QString scrollingHotKeyString();
 	static QString portalHotKeyString();
 	static QString uploaderTypeString();
 	static QString canvasColorString();

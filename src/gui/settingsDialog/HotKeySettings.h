@@ -46,6 +46,7 @@ private:
 	QLabel *mCurrentScreenLabel;
 	QLabel *mActiveWindowLabel;
 	QLabel *mWindowUnderCursorLabel;
+	QLabel *mScrollingLabel;
 	QLabel *mPortalLabel;
 	KeySequenceLineEdit *mRectAreaKeySequenceLineEdit;
 	KeySequenceLineEdit *mLastRectAreaKeySequenceLineEdit;
@@ -53,6 +54,7 @@ private:
 	KeySequenceLineEdit *mCurrentScreenKeySequenceLineEdit;
 	KeySequenceLineEdit *mActiveWindowKeySequenceLineEdit;
 	KeySequenceLineEdit *mWindowUnderCursorKeySequenceLineEdit;
+	KeySequenceLineEdit *mScrollingKeySequenceLineEdit;
 	KeySequenceLineEdit *mPortalKeySequenceLineEdit;
 	QPushButton *mRectAreaClearPushButton;
 	QPushButton *mLastRectAreaClearPushButton;
@@ -60,6 +62,7 @@ private:
 	QPushButton *mCurrentScreenClearPushButton;
 	QPushButton *mActiveWindowClearPushButton;
 	QPushButton *mWindowUnderCursorClearPushButton;
+	QPushButton *mScrollingClearPushButton;
 	QPushButton *mPortalClearPushButton;
 	QGridLayout *mLayout;
 	QList<CaptureModes> mCaptureModes;

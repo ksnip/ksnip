@@ -335,6 +335,9 @@ public:
 	virtual QKeySequence windowUnderCursorHotKey() const = 0;
 	virtual void setWindowUnderCursorHotKey(const QKeySequence &keySequence) = 0;
 
+	virtual QKeySequence scrollingHotKey() const = 0;
+	virtual void setScrollingHotKey(const QKeySequence &keySequence) = 0;
+
 	virtual QKeySequence portalHotKey() const = 0;
 	virtual void setPortalHotKey(const QKeySequence &keySequence) = 0;
 

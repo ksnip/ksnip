@@ -77,6 +77,7 @@ void EnumTranslator::mapCaptureModeEnum()
 	mCaptureModeMap[CaptureModes::CurrentScreen] = tr("Current Screen");
 	mCaptureModeMap[CaptureModes::ActiveWindow] = tr("Active Window");
 	mCaptureModeMap[CaptureModes::WindowUnderCursor] = tr("Window Under Cursor");
+	mCaptureModeMap[CaptureModes::Scrolling] = tr("Scrolling Area");
 	mCaptureModeMap[CaptureModes::Portal] = tr("Screenshot Portal");
 }
 

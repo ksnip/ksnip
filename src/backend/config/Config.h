@@ -339,6 +339,9 @@ public:
 	QKeySequence windowUnderCursorHotKey() const override;
 	void setWindowUnderCursorHotKey(const QKeySequence &keySequence) override;
 
+	QKeySequence scrollingHotKey() const override;
+	void setScrollingHotKey(const QKeySequence &keySequence) override;
+
 	QKeySequence portalHotKey() const override;
 	void setPortalHotKey(const QKeySequence &keySequence) override;
 

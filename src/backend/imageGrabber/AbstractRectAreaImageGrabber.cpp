@@ -25,6 +25,8 @@
 #include <QPainter>
 #include <QScreen>
 
+#include "src/backend/scrolling/ScrollingCaptureSession.h"
+
 AbstractRectAreaImageGrabber::AbstractRectAreaImageGrabber(AbstractSnippingArea *snippingArea, const QSharedPointer<IConfig> &config) :
 	AbstractImageGrabber(config),
 	mSnippingArea(snippingArea)
@@ -150,6 +152,7 @@ void AbstractRectAreaImageGrabber::setCaptureRectFromCorrectSource()
 {
 	switch (captureMode()) {
 		case CaptureModes::RectArea:
+		case CaptureModes::Scrolling:
 			mCaptureRect = selectedSnippingAreaRect();
 			break;
 		case CaptureModes::LastRectArea:
@@ -187,12 +190,32 @@ void AbstractRectAreaImageGrabber::prepareGrab()
 void AbstractRectAreaImageGrabber::grab()
 {
 	setCaptureRectFromCorrectSource();
+
+	if (captureMode() == CaptureModes::Scrolling) {
+		startScrollingCapture();
+		return;
+	}
+
 	CaptureDto capture(getScreenshot());
 
 	if (shouldCaptureCursor()) {
 		capture.cursor = getCursorRelativeToScreenshot();
 	}
 	emit finished(capture);
+}
+
+void AbstractRectAreaImageGrabber::startScrollingCapture()
+{
+	const auto captureRect = mCaptureRect;
+	auto session = new ScrollingCaptureSession(captureRect, [this, captureRect]() {
+		return getScreenshotFromRect(captureRect);
+	}, this);
+
+	connect(session, &ScrollingCaptureSession::finished, this, [this](const QPixmap &result) {
+		emit finished(CaptureDto(result));
+	});
+	connect(session, &ScrollingCaptureSession::canceled, this, &IImageGrabber::canceled);
+	session->start();
 }
 
 CursorDto AbstractRectAreaImageGrabber::getCursorRelativeToScreenshot() const
@@ -209,7 +232,7 @@ CursorDto AbstractRectAreaImageGrabber::getCursorRelativeToScreenshot() const
 
 bool AbstractRectAreaImageGrabber::shouldCaptureCursor() const
 {
-	return isCaptureCursorEnabled() && !(captureMode() == CaptureModes::RectArea && isCaptureDelayBelowMin());
+	return isCaptureCursorEnabled() && captureMode() != CaptureModes::Scrolling && !(captureMode() == CaptureModes::RectArea && isCaptureDelayBelowMin());
 }
 
 void AbstractRectAreaImageGrabber::openSnippingArea()
@@ -261,12 +284,17 @@ CursorDto AbstractRectAreaImageGrabber::getCursorImageWithPositionFromCorrectSou
 	return isRectAreaCaptureWithBackground() ? mStoredCursorImageWithPosition : getCursorWithPosition();
 }
 
+bool AbstractRectAreaImageGrabber::isRectAreaSelectionMode() const
+{
+	return captureMode() == CaptureModes::RectArea || captureMode() == CaptureModes::Scrolling;
+}
+
 bool AbstractRectAreaImageGrabber::isRectAreaCaptureWithBackground() const
 {
-	return captureMode() == CaptureModes::RectArea && !isSnippingAreaBackgroundTransparent();
+	return isRectAreaSelectionMode() && !isSnippingAreaBackgroundTransparent();
 }
 
 bool AbstractRectAreaImageGrabber::isRectAreaCaptureWithoutBackground() const
 {
-	return captureMode() == CaptureModes::RectArea && isSnippingAreaBackgroundTransparent();
+	return isRectAreaSelectionMode() && isSnippingAreaBackgroundTransparent();
 }

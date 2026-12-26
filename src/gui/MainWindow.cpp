@@ -167,6 +167,15 @@ void MainWindow::requestCapture(CaptureModes captureMode, bool captureCursor, in
 	captureScreenshot(captureMode, captureCursor, delay);
 }
 
+void MainWindow::requestEdit(const CaptureDto &capture)
+{
+	if(capture.isValid() && !mCaptureHandler->canTakeNew()){
+		return;
+	}
+
+	processCapture(capture);
+}
+
 void MainWindow::quit()
 {
 	if(!mCaptureHandler->canClose()){
@@ -188,11 +197,20 @@ void MainWindow::processCapture(const CaptureDto &capture)
 		return;
 	}
 
-	processImage(capture);
+	loadCapture(capture);
 	capturePostProcessing();
 }
 
 void MainWindow::processImage(const CaptureDto &capture)
+{
+	if(!mCaptureHandler->canTakeNew()){
+		return;
+	}
+
+	loadCapture(capture);
+}
+
+void MainWindow::loadCapture(const CaptureDto &capture)
 {
 	mCaptureHandler->load(capture);
 	if (!mActionProcessor->isActionInProgress()) { 	// The action processor handles the showing of the main window

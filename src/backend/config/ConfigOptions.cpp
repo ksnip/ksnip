@@ -309,6 +309,16 @@ QString ConfigOptions::snippingAdornerColorString()
 	return imageGrabberSectionString() + QLatin1String("SnippingAdornerColor");
 }
 
+QString ConfigOptions::scrollingCaptureToolbarBorderEnabledString()
+{
+	return imageGrabberSectionString() + QLatin1String("ScrollingCaptureToolbarBorderEnabled");
+}
+
+QString ConfigOptions::scrollingCaptureToolbarBorderColorString()
+{
+	return imageGrabberSectionString() + QLatin1String("ScrollingCaptureToolbarBorderColor");
+}
+
 QString ConfigOptions::snippingAreaTransparencyString()
 {
 	return imageGrabberSectionString() + QLatin1String("SnippingAreaTransparency");

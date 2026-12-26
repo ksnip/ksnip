@@ -53,6 +53,7 @@ protected:
 	virtual bool isSnippingAreaBackgroundTransparent() const;
 	virtual CursorDto getCursorWithPosition() const = 0;
 	virtual CursorDto getCursorRelativeToScreenshot() const;
+	virtual void activateWindowAt(const QPoint &position);
 
 protected slots:
 	void prepareGrab();

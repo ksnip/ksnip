@@ -20,22 +20,29 @@
 
 #include <QHBoxLayout>
 #include <QGuiApplication>
+#include <QPainter>
 #include <QScreen>
 
-ScrollingCaptureToolbar::ScrollingCaptureToolbar(QWidget *parent) :
+namespace {
+constexpr qreal kBorderWidth = 2.0;
+}
+
+ScrollingCaptureToolbar::ScrollingCaptureToolbar(const QSharedPointer<IConfig> &config, QWidget *parent) :
 	QWidget(parent),
 	mStatusLabel(new QLabel(this)),
 	mPauseButton(new QPushButton(this)),
 	mDoneButton(new QPushButton(this)),
 	mCancelButton(new QPushButton(this)),
-	mPaused(false)
+	mPaused(false),
+	mBorderEnabled(config->scrollingCaptureToolbarBorderEnabled()),
+	mBorderColor(config->scrollingCaptureToolbarBorderColor())
 {
 	initGui();
 }
 
 void ScrollingCaptureToolbar::initGui()
 {
-	setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+	setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus);
 	setAttribute(Qt::WA_ShowWithoutActivating);
 
 	mStatusLabel->setText(tr("Scroll the selected area, then click Done"));
@@ -97,4 +104,19 @@ void ScrollingCaptureToolbar::setPaused(bool paused)
 	mPaused = paused;
 	mPauseButton->setText(paused ? tr("Resume") : tr("Pause"));
 	mStatusLabel->setText(paused ? tr("Paused — click Resume to continue") : tr("Scroll the selected area, then click Done"));
+}
+
+void ScrollingCaptureToolbar::paintEvent(QPaintEvent *event)
+{
+	QWidget::paintEvent(event);
+
+	if (!mBorderEnabled) {
+		return;
+	}
+
+	QPainter painter(this);
+	painter.setRenderHint(QPainter::Antialiasing, false);
+	painter.setPen(QPen(mBorderColor, kBorderWidth));
+	painter.setBrush(Qt::NoBrush);
+	painter.drawRect(QRectF(rect()).adjusted(kBorderWidth / 2.0, kBorderWidth / 2.0, -kBorderWidth / 2.0, -kBorderWidth / 2.0));
 }

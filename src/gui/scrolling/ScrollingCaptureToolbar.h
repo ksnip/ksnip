@@ -22,12 +22,16 @@
 #include <QWidget>
 #include <QLabel>
 #include <QPushButton>
+#include <QColor>
+#include <QSharedPointer>
+
+#include "src/backend/config/IConfig.h"
 
 class ScrollingCaptureToolbar : public QWidget
 {
 	Q_OBJECT
 public:
-	explicit ScrollingCaptureToolbar(QWidget *parent = nullptr);
+	explicit ScrollingCaptureToolbar(const QSharedPointer<IConfig> &config, QWidget *parent = nullptr);
 	~ScrollingCaptureToolbar() override = default;
 
 	void showNear(const QRect &captureRect);
@@ -39,12 +43,17 @@ signals:
 	void canceled() const;
 	void pauseToggled(bool paused) const;
 
+protected:
+	void paintEvent(QPaintEvent *event) override;
+
 private:
 	QLabel *mStatusLabel;
 	QPushButton *mPauseButton;
 	QPushButton *mDoneButton;
 	QPushButton *mCancelButton;
 	bool mPaused;
+	bool mBorderEnabled;
+	QColor mBorderColor;
 
 	void initGui();
 };

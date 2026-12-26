@@ -47,7 +47,8 @@ private:
 	struct Match {
 		bool valid = false;
 		int shift = 0;
-		double difference = 255.0;
+		double score = 1000.0;
+		double quality = 0.0;
 	};
 
 	QImage mResult;
@@ -60,14 +61,8 @@ private:
 
 	static QImage normalize(const QImage &image);
 	static double imageDifference(const QImage &previous, const QImage &current);
-	Match findVerticalMatch(const QImage &previous, const QImage &current) const;
-	Match findHorizontalMatch(const QImage &previous, const QImage &current) const;
-	static double verticalDifference(const QImage &previous, const QImage &current, int shift, const QVector<bool> &staticRows);
-	static double horizontalDifference(const QImage &previous, const QImage &current, int shift, const QVector<bool> &staticColumns);
-	static QVector<bool> staticRows(const QImage &previous, const QImage &current);
-	static QVector<bool> staticColumns(const QImage &previous, const QImage &current);
-	static double rowDifference(const QImage &previous, const QImage &current, int y);
-	static double columnDifference(const QImage &previous, const QImage &current, int x);
+	static QVector<int> collectEvidence(const QImage &previous, const QImage &current);
+	Match findMatch(const QImage &previous, const QImage &current, const QVector<int> &evidence, bool vertical) const;
 	static QImage appendVertical(const QImage &result, const QImage &current, int shift);
 	static QImage appendHorizontal(const QImage &result, const QImage &current, int shift);
 };

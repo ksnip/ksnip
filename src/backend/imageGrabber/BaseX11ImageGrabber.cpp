@@ -48,6 +48,12 @@ QRect BaseX11ImageGrabber::activeWindowRect() const
 	return mHdpiScaler.unscale(rect);
 }
 
+void BaseX11ImageGrabber::activateWindowAt(const QPoint &position)
+{
+	const auto nativePosition = mHdpiScaler.scale(QRect(position, QSize(1, 1))).topLeft();
+	mX11Wrapper->activateWindowAt(nativePosition);
+}
+
 QRect BaseX11ImageGrabber::fullScreenRect() const
 {
 	auto rect = mX11Wrapper->getFullScreenRect();

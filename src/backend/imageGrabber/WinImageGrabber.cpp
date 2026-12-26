@@ -43,6 +43,12 @@ QRect WinImageGrabber::fullScreenRect() const
     return mHdpiScaler.unscale(rect);
 }
 
+void WinImageGrabber::activateWindowAt(const QPoint &position)
+{
+	const auto nativePosition = mHdpiScaler.scale(QRect(position, QSize(1, 1))).topLeft();
+	mWinWrapper->activateWindowAt(nativePosition);
+}
+
 CursorDto WinImageGrabber::getCursorWithPosition() const
 {
     return mWinWrapper->getCursorWithPosition();

@@ -209,6 +209,12 @@ public:
 	QColor snippingAdornerColor() const override;
 	void setSnippingAdornerColor(const QColor &color) override;
 
+	bool scrollingCaptureToolbarBorderEnabled() const override;
+	void setScrollingCaptureToolbarBorderEnabled(bool enabled) override;
+
+	QColor scrollingCaptureToolbarBorderColor() const override;
+	void setScrollingCaptureToolbarBorderColor(const QColor &color) override;
+
 	int snippingAreaTransparency() const override;
 	void setSnippingAreaTransparency(int transparency) override;
 

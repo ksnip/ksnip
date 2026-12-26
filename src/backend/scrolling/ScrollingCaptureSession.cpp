@@ -28,10 +28,14 @@ namespace {
 constexpr int kCaptureIntervalMs = 250;
 }
 
-ScrollingCaptureSession::ScrollingCaptureSession(const QRect &captureRect, std::function<QPixmap()> captureFrame, QObject *parent) :
+ScrollingCaptureSession::ScrollingCaptureSession(const QRect &captureRect, std::function<QPixmap()> captureFrame,
+												 const QPixmap &initialFrame, const QSharedPointer<IConfig> &config,
+												 QObject *parent) :
 	QObject(parent),
 	mCaptureRect(captureRect),
 	mCaptureFrame(std::move(captureFrame)),
+	mInitialFrame(initialFrame),
+	mConfig(config),
 	mTimer(new QTimer(this)),
 	mToolbar(nullptr),
 	mActive(false),
@@ -58,21 +62,24 @@ void ScrollingCaptureSession::start()
 	}
 	mActive = true;
 
-	mToolbar = new ScrollingCaptureToolbar;
+	mToolbar = new ScrollingCaptureToolbar(mConfig);
 	connect(mToolbar, &ScrollingCaptureToolbar::finished, this, &ScrollingCaptureSession::finish);
 	connect(mToolbar, &ScrollingCaptureToolbar::canceled, this, &ScrollingCaptureSession::cancel);
 	connect(mToolbar, &ScrollingCaptureToolbar::pauseToggled, this, &ScrollingCaptureSession::setPaused);
 	mToolbar->showNear(mCaptureRect);
 
-	auto frame = grabFrame();
-	if (frame.isNull()) {
-		cancel();
-		return;
+	if (!mInitialFrame.isNull()) {
+		mStitcher.start(mInitialFrame.toImage());
+		mHasCapturedFrame = true;
+		updateStatus();
+		mTimer->start();
+	} else {
+		// No frozen background available (transparent snipping area): wait for
+		// the first timer tick so the first frame is taken after the snipping
+		// area has closed and the screen has been repainted. Grabbing right
+		// away can include the snipping area cursor in the first frame.
+		mTimer->start();
 	}
-	mStitcher.start(frame);
-	mHasCapturedFrame = true;
-	updateStatus();
-	mTimer->start();
 }
 
 QImage ScrollingCaptureSession::grabFrame()
@@ -96,12 +103,19 @@ QImage ScrollingCaptureSession::grabFrame()
 
 void ScrollingCaptureSession::captureTick()
 {
-	if (!mActive || mPaused || !mHasCapturedFrame) {
+	if (!mActive || mPaused) {
 		return;
 	}
 
 	auto frame = grabFrame();
 	if (frame.isNull()) {
+		return;
+	}
+
+	if (!mHasCapturedFrame) {
+		mStitcher.start(frame);
+		mHasCapturedFrame = true;
+		updateStatus();
 		return;
 	}
 

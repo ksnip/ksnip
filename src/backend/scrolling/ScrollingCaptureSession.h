@@ -27,6 +27,7 @@
 #include <functional>
 
 #include "ScrollingImageStitcher.h"
+#include "src/backend/config/IConfig.h"
 
 class ScrollingCaptureToolbar;
 
@@ -34,7 +35,9 @@ class ScrollingCaptureSession : public QObject
 {
 	Q_OBJECT
 public:
-	explicit ScrollingCaptureSession(const QRect &captureRect, std::function<QPixmap()> captureFrame, QObject *parent = nullptr);
+	explicit ScrollingCaptureSession(const QRect &captureRect, std::function<QPixmap()> captureFrame,
+									 const QPixmap &initialFrame, const QSharedPointer<IConfig> &config,
+									 QObject *parent = nullptr);
 	~ScrollingCaptureSession() override;
 
 	void start();
@@ -46,6 +49,8 @@ signals:
 private:
 	QRect mCaptureRect;
 	std::function<QPixmap()> mCaptureFrame;
+	QPixmap mInitialFrame;
+	QSharedPointer<IConfig> mConfig;
 	QTimer *mTimer;
 	ScrollingCaptureToolbar *mToolbar;
 	ScrollingImageStitcher mStitcher;

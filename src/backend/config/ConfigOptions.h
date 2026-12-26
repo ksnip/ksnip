@@ -83,6 +83,8 @@ public:
 	static QString snippingCursorSizeString();
 	static QString snippingCursorColorString();
 	static QString snippingAdornerColorString();
+	static QString scrollingCaptureToolbarBorderEnabledString();
+	static QString scrollingCaptureToolbarBorderColorString();
 	static QString snippingAreaTransparencyString();
 	static QString lastRectAreaString();
 	static QString forceGenericWaylandEnabledString();

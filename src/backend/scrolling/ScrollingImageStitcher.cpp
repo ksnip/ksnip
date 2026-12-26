@@ -24,14 +24,35 @@
 #include <cmath>
 
 namespace {
-constexpr int kMaxSamples = 48;
-constexpr double kMaxMatchDifference = 8.0;
+constexpr int kMaxSamples = 4096;
+constexpr double kChangeThreshold = 16.0;
+constexpr double kTextureThreshold = 12.0;
+constexpr double kBadPixelDifference = 24.0;
+constexpr double kMaxUnexplained = 0.25;
+constexpr int kMinEvidence = 24;
 
 inline double pixelDifference(QRgb first, QRgb second)
 {
 	return (qAbs(qRed(first) - qRed(second)) +
 			qAbs(qGreen(first) - qGreen(second)) +
 			qAbs(qBlue(first) - qBlue(second))) / 3.0;
+}
+
+struct ShiftScore {
+	bool valid = false;
+	int shift = 0;
+	double mean = 255.0;
+	double unexplained = 1.0;
+	double score = 1000.0;
+	int evidence = 0;
+	int explained = 0;
+	int bad = 0;
+	double quality = 0.0;
+};
+
+inline double qualityOf(int explained, int bad)
+{
+	return static_cast<double>(explained) - 4.0 * bad;
 }
 }
 
@@ -66,19 +87,26 @@ bool ScrollingImageStitcher::append(const QImage &frame)
 		return false;
 	}
 
-	auto vertical = mAxis == Axis::Horizontal ? Match{} : findVerticalMatch(mLastFrame, current);
-	auto horizontal = mAxis == Axis::Vertical ? Match{} : findHorizontalMatch(mLastFrame, current);
+	// Only consider pixels that actually changed between the two frames and
+	// have some local contrast. Scoring blank or uniform areas lets a wrong
+	// shift look almost as good as the true one, especially on sparse pages.
+	auto evidence = collectEvidence(mLastFrame, current);
+
+	auto vertical = mAxis == Axis::Horizontal ? Match{} : findMatch(mLastFrame, current, evidence, true);
+	auto horizontal = mAxis == Axis::Vertical ? Match{} : findMatch(mLastFrame, current, evidence, false);
 
 	Match best;
 	Axis bestAxis = Axis::None;
-
 	if (vertical.valid && horizontal.valid) {
-		if (vertical.difference <= horizontal.difference + 1.0) {
-			best = vertical;
-			bestAxis = Axis::Vertical;
-		} else {
+		// Sparse or repetitive content can produce an accidental horizontal
+		// match, so only prefer horizontal when it explains clearly more of
+		// the changed content than the vertical candidate.
+		if (horizontal.quality > vertical.quality * 1.2 + 10.0) {
 			best = horizontal;
 			bestAxis = Axis::Horizontal;
+		} else {
+			best = vertical;
+			bestAxis = Axis::Vertical;
 		}
 	} else if (vertical.valid) {
 		best = vertical;
@@ -88,7 +116,7 @@ bool ScrollingImageStitcher::append(const QImage &frame)
 		bestAxis = Axis::Horizontal;
 	}
 
-	if (!best.valid || best.difference > kMaxMatchDifference) {
+	if (!best.valid) {
 		// No scroll match yet: a transient appearance change in the first
 		// captured frame (selection highlight clearing, focus ring, hover
 		// state) would otherwise pin the stitcher to that frame forever.
@@ -162,8 +190,8 @@ double ScrollingImageStitcher::imageDifference(const QImage &previous, const QIm
 		return 0.0;
 	}
 
-	const auto rows = qMin(previous.height(), kMaxSamples);
-	const auto columns = qMin(previous.width(), kMaxSamples);
+	const auto rows = qMin(previous.height(), 48);
+	const auto columns = qMin(previous.width(), 48);
 	double sum = 0.0;
 	int count = 0;
 
@@ -181,174 +209,115 @@ double ScrollingImageStitcher::imageDifference(const QImage &previous, const QIm
 	return count == 0 ? 0.0 : sum / count;
 }
 
-ScrollingImageStitcher::Match ScrollingImageStitcher::findVerticalMatch(const QImage &previous, const QImage &current) const
+QVector<int> ScrollingImageStitcher::collectEvidence(const QImage &previous, const QImage &current)
 {
-	const auto height = previous.height();
-	const auto overlap = qMin(mMinOverlap, height / 2);
-	if (height <= overlap) {
+	QVector<int> points;
+	const int width = current.width();
+	const int height = current.height();
+	for (int y = 0; y < height; ++y) {
+		const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
+		const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y));
+		const auto nextLine = y + 1 < height ? reinterpret_cast<const QRgb *>(current.constScanLine(y + 1)) : nullptr;
+		for (int x = 0; x < width; ++x) {
+			if (pixelDifference(currentLine[x], previousLine[x]) <= kChangeThreshold) {
+				continue;
+			}
+			bool textured = false;
+			if (x + 1 < width) {
+				textured = pixelDifference(currentLine[x], currentLine[x + 1]) > kTextureThreshold;
+			}
+			if (!textured && nextLine != nullptr) {
+				textured = pixelDifference(currentLine[x], nextLine[x]) > kTextureThreshold;
+			}
+			if (textured) {
+				points.append(y * width + x);
+			}
+		}
+	}
+	if (points.size() > kMaxSamples) {
+		QVector<int> sampled;
+		sampled.reserve(kMaxSamples);
+		for (int i = 0; i < kMaxSamples; ++i) {
+			const auto index = static_cast<int>(static_cast<qint64>(i) * points.size() / kMaxSamples);
+			sampled.append(points.at(index));
+		}
+		points = sampled;
+	}
+	return points;
+}
+
+ScrollingImageStitcher::Match ScrollingImageStitcher::findMatch(const QImage &previous, const QImage &current,
+																const QVector<int> &evidence, bool vertical) const
+{
+	const int width = current.width();
+	const int height = current.height();
+	const int dimension = vertical ? height : width;
+	const int minOverlap = qMin(mMinOverlap, dimension / 2);
+	if (dimension <= minOverlap) {
 		return {};
 	}
 
-	const auto staticRowMask = staticRows(previous, current);
-	Match best;
-	for (auto shift = 1; shift <= height - overlap; ++shift) {
-		const auto difference = verticalDifference(previous, current, shift, staticRowMask);
-		if (difference >= 254.5) {
-			continue;
-		}
-		if (!best.valid || difference < best.difference - 0.001) {
-			best.valid = true;
-			best.shift = shift;
-			best.difference = difference;
-		}
-	}
-	return best;
-}
-
-ScrollingImageStitcher::Match ScrollingImageStitcher::findHorizontalMatch(const QImage &previous, const QImage &current) const
-{
-	const auto width = previous.width();
-	const auto overlap = qMin(mMinOverlap, width / 2);
-	if (width <= overlap) {
-		return {};
-	}
-
-	const auto staticColumnMask = staticColumns(previous, current);
-	Match best;
-	for (auto shift = 1; shift <= width - overlap; ++shift) {
-		const auto difference = horizontalDifference(previous, current, shift, staticColumnMask);
-		if (difference >= 254.5) {
-			continue;
-		}
-		if (!best.valid || difference < best.difference - 0.001) {
-			best.valid = true;
-			best.shift = shift;
-			best.difference = difference;
-		}
-	}
-	return best;
-}
-
-QVector<bool> ScrollingImageStitcher::staticRows(const QImage &previous, const QImage &current)
-{
-	QVector<bool> result(previous.height());
-	for (auto y = 0; y < previous.height(); ++y) {
-		result[y] = rowDifference(previous, current, y) <= 2.0;
-	}
-	return result;
-}
-
-QVector<bool> ScrollingImageStitcher::staticColumns(const QImage &previous, const QImage &current)
-{
-	QVector<bool> result(previous.width());
-	for (auto x = 0; x < previous.width(); ++x) {
-		result[x] = columnDifference(previous, current, x) <= 2.0;
-	}
-	return result;
-}
-
-double ScrollingImageStitcher::rowDifference(const QImage &previous, const QImage &current, int y)
-{
-	const auto width = previous.width();
-	const auto columns = qMin(width, kMaxSamples);
-	const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y));
-	const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
-	double sum = 0.0;
-	for (auto columnIndex = 0; columnIndex < columns; ++columnIndex) {
-		const auto x = columns == 1 ? 0 : columnIndex * (width - 1) / (columns - 1);
-		sum += pixelDifference(previousLine[x], currentLine[x]);
-	}
-	return columns == 0 ? 0.0 : sum / columns;
-}
-
-double ScrollingImageStitcher::columnDifference(const QImage &previous, const QImage &current, int x)
-{
-	const auto height = previous.height();
-	const auto rows = qMin(height, kMaxSamples);
-	double sum = 0.0;
-	for (auto rowIndex = 0; rowIndex < rows; ++rowIndex) {
-		const auto y = rows == 1 ? 0 : rowIndex * (height - 1) / (rows - 1);
-		const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y));
-		const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
-		sum += pixelDifference(previousLine[x], currentLine[x]);
-	}
-	return rows == 0 ? 0.0 : sum / rows;
-}
-
-double ScrollingImageStitcher::verticalDifference(const QImage &previous, const QImage &current, int shift, const QVector<bool> &staticRowMask)
-{
-	const auto height = previous.height();
-	const auto width = previous.width();
-	const auto overlap = height - shift;
-	if (overlap <= 0 || width <= 0) {
-		return 255.0;
-	}
-
-	QVector<int> candidates;
-	for (auto y = 0; y < overlap; ++y) {
-		if (!staticRowMask.at(y) && !staticRowMask.at(y + shift)) {
-			candidates.append(y);
-		}
-	}
-	if (candidates.size() < 4) {
-		return 255.0;
-	}
-
-	const auto rows = qMin(candidates.size(), kMaxSamples);
-	const auto columns = qMin(width, kMaxSamples);
-	double sum = 0.0;
-	int count = 0;
-
-	for (auto rowIndex = 0; rowIndex < rows; ++rowIndex) {
-		const auto y = candidates.at(rowIndex * (candidates.size() - 1) / (rows - 1));
-		const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y + shift));
-		const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
-		for (auto columnIndex = 0; columnIndex < columns; ++columnIndex) {
-			const auto x = columns == 1 ? 0 : columnIndex * (width - 1) / (columns - 1);
-			sum += pixelDifference(previousLine[x], currentLine[x]);
+	ShiftScore best;
+	for (int shift = 1; shift <= dimension - minOverlap; ++shift) {
+		const int limit = dimension - shift;
+		double sum = 0.0;
+		int count = 0;
+		int bad = 0;
+		for (int index : evidence) {
+			const int y = index / width;
+			const int x = index % width;
+			double difference;
+			if (vertical) {
+				if (y >= limit) {
+					continue;
+				}
+				const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
+				const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y + shift));
+				difference = pixelDifference(currentLine[x], previousLine[x]);
+			} else {
+				if (x >= limit) {
+					continue;
+				}
+				const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
+				const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y));
+				difference = pixelDifference(currentLine[x], previousLine[x + shift]);
+			}
+			sum += difference;
+			if (difference > kBadPixelDifference) {
+				++bad;
+			}
 			++count;
 		}
-	}
-
-	return count == 0 ? 255.0 : sum / count;
-}
-
-double ScrollingImageStitcher::horizontalDifference(const QImage &previous, const QImage &current, int shift, const QVector<bool> &staticColumnMask)
-{
-	const auto height = previous.height();
-	const auto width = previous.width();
-	const auto overlap = width - shift;
-	if (overlap <= 0 || height <= 0) {
-		return 255.0;
-	}
-
-	QVector<int> candidates;
-	for (auto x = 0; x < overlap; ++x) {
-		if (!staticColumnMask.at(x) && !staticColumnMask.at(x + shift)) {
-			candidates.append(x);
+		if (count < kMinEvidence) {
+			continue;
 		}
-	}
-	if (candidates.size() < 4) {
-		return 255.0;
-	}
-
-	const auto rows = qMin(height, kMaxSamples);
-	const auto columns = qMin(candidates.size(), kMaxSamples);
-	double sum = 0.0;
-	int count = 0;
-
-	for (auto rowIndex = 0; rowIndex < rows; ++rowIndex) {
-		const auto y = rows == 1 ? 0 : rowIndex * (height - 1) / (rows - 1);
-		const auto previousLine = reinterpret_cast<const QRgb *>(previous.constScanLine(y));
-		const auto currentLine = reinterpret_cast<const QRgb *>(current.constScanLine(y));
-		for (auto columnIndex = 0; columnIndex < columns; ++columnIndex) {
-			const auto x = candidates.at(columnIndex * (candidates.size() - 1) / (columns - 1));
-			sum += pixelDifference(previousLine[x + shift], currentLine[x]);
-			++count;
+		ShiftScore candidate;
+		candidate.shift = shift;
+		candidate.evidence = count;
+		candidate.mean = sum / count;
+		candidate.unexplained = static_cast<double>(bad) / count;
+		candidate.score = candidate.unexplained * 100.0 + candidate.mean;
+		candidate.valid = candidate.unexplained <= kMaxUnexplained;
+		candidate.explained = count - bad;
+		candidate.bad = bad;
+		candidate.quality = qualityOf(candidate.explained, candidate.bad);
+		// Among valid shifts prefer the one that explains the most changed
+		// pixels (with a penalty for unexplained ones). A near-perfect score
+		// over a tiny overlap must not beat a slightly noisier match that
+		// explains the bulk of the frame.
+		if (candidate.valid &&
+			(!best.valid || candidate.quality > best.quality + 1.0 ||
+			 (std::abs(candidate.quality - best.quality) <= 1.0 && candidate.explained > best.explained))) {
+			best = candidate;
 		}
 	}
 
-	return count == 0 ? 255.0 : sum / count;
+	Match match;
+	match.valid = best.valid;
+	match.shift = best.shift;
+	match.score = best.score;
+	match.quality = best.quality;
+	return match;
 }
 
 QImage ScrollingImageStitcher::appendVertical(const QImage &result, const QImage &current, int shift)

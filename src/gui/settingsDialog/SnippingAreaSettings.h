@@ -46,15 +46,18 @@ private:
 	QCheckBox *mSnippingAreaMagnifyingGlassCheckbox;
 	QCheckBox *mAllowResizingRectSelectionCheckbox;
 	QCheckBox *mShowSnippingAreaInfoTextCheckbox;
+	QCheckBox *mScrollingToolbarBorderEnabledCheckbox;
 	QCheckBox *mSnippingAreaOffsetEnabledCheckbox;
 	QLabel *mSnippingCursorSizeLabel;
 	QLabel *mSnippingCursorColorLabel;
 	QLabel *mSnippingAdornerColorLabel;
+	QLabel *mScrollingToolbarBorderColorLabel;
 	QLabel *mSnippingAreaTransparencyLabel;
 	QLabel *mSnippingAreaOffsetXLabel;
 	QLabel *mSnippingAreaOffsetYLabel;
 	ColorButton *mSnippingCursorColorButton;
 	ColorButton *mSnippingAdornerColorButton;
+	ColorButton *mScrollingToolbarBorderColorButton;
 	NumericComboBox *mSnippingCursorSizeCombobox;
 	QSpinBox *mSnippingAreaTransparencySpinBox;
 	QDoubleSpinBox *mSnippingAreaOffsetXSpinBox;
@@ -69,6 +72,7 @@ private:
 private slots:
 	void freezeImageWhileSnippingStateChanged();
 	void snippingAreaOffsetEnableStateChanged();
+	void scrollingToolbarBorderEnabledStateChanged();
 };
 
 #endif //KSNIP_SNIPPINGAREASETTINGS_H

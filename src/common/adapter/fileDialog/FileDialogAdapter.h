@@ -20,9 +20,12 @@
 #ifndef KSNIP_FILEDIALOGADAPTER_H
 #define KSNIP_FILEDIALOGADAPTER_H
 
+#include <QFile>
 #include <QFileDialog>
+#include <QMessageBox>
 
 #include "IFileDialogService.h"
+#include "src/common/helper/PathHelper.h"
 
 class FileDialogAdapter : public IFileDialogService
 {
@@ -32,7 +35,7 @@ public:
 	QString	getExistingDirectory(QWidget *parent, const QString &title, const QString &directory) override;
 	QString	getOpenFileName(QWidget *parent, const QString &title, const QString &directory) override;
 	QStringList	getOpenFileNames(QWidget *parent, const QString &title, const QString &directory, const QString &filter) override;
-	QString	getSavePath(QWidget *parent, const QString &title, const QString &path, const QString &filter) override;
+	QString	getSavePath(QWidget *parent, const QString &title, const QString &path, const QString &filter, const QString &defaultFormat) override;
 
 protected:
 	void addOption(QFileDialog::Option option);

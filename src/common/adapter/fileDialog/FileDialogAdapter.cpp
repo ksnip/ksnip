@@ -35,17 +35,32 @@ QStringList FileDialogAdapter::getOpenFileNames(QWidget *parent, const QString &
 	return QFileDialog::getOpenFileNames(parent, title, directory, filter, nullptr, mOptions);
 }
 
-QString FileDialogAdapter::getSavePath(QWidget *parent, const QString &title, const QString &path, const QString &filter)
+QString FileDialogAdapter::getSavePath(QWidget *parent, const QString &title, const QString &path, const QString &filter, const QString &defaultFormat)
 {
 	QFileDialog saveDialog(parent, title, path, filter);
 	saveDialog.setAcceptMode(QFileDialog::AcceptSave);
 	saveDialog.setOptions(mOptions);
 
-	if (saveDialog.exec() == QDialog::Accepted) {
-		return saveDialog.selectedFiles().first();
+	if (saveDialog.exec() != QDialog::Accepted) {
+		return {};
 	}
 
-	return {};
+	auto savePath = saveDialog.selectedFiles().first();
+	if (!PathHelper::extractFormat(savePath).isEmpty()) {
+		return savePath;
+	}
+
+	// The dialog only checked the name without the format
+	savePath += QLatin1Char('.') + defaultFormat;
+	if (QFile::exists(savePath)) {
+		auto question = QFileDialog::tr("%1 already exists.\nDo you want to replace it?").arg(PathHelper::extractFilenameWithFormat(savePath));
+		auto answer = QMessageBox::warning(parent, title, question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+		if (answer != QMessageBox::Yes) {
+			return getSavePath(parent, title, savePath, filter, defaultFormat);
+		}
+	}
+
+	return savePath;
 }
 
 void FileDialogAdapter::addOption(QFileDialog::Option option)

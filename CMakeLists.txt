@@ -75,6 +75,11 @@ endif()
 
 find_package(Qt${QT_MAJOR_VERSION} ${QT_MIN_VERSION} REQUIRED ${QT_COMPONENTS})
 
+# Since Qt 6.10, private modules have to be requested explicitly
+if (BUILD_WITH_QT6 AND Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+	find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+endif()
+
 if (APPLE AND BUILD_WITH_QT6)
 	get_target_property(_qt_gui_libs Qt6::Gui INTERFACE_LINK_LIBRARIES)
 	if (_qt_gui_libs)

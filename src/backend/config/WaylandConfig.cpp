@@ -76,5 +76,15 @@ bool WaylandConfig::forceGenericWaylandEnabled() const
 
 bool WaylandConfig::isOnlyGenericScreenshotSupported() const
 {
-	return mPlatformChecker->gnomeVersion() >= 41 || mPlatformChecker->isSnap();
+	if (mPlatformChecker->isSnap()) {
+		return true;
+	}
+	if (!mPlatformChecker->isGnome()) {
+		return false;
+	}
+
+	// GNOME 41+ restricts the private screenshot interface. If its
+	// version cannot be detected (e.g. in Flatpak), prefer the portal.
+	const auto version = mPlatformChecker->gnomeVersion();
+	return version < 0 || version >= 41;
 }

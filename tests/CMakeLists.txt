@@ -14,6 +14,7 @@ set(UNITTEST_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/captureHandler/SingleCaptureHandlerTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/operations/DeleteImageOperationTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/operations/LoadImageFromFileOperationTests.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/gui/snippingArea/AbstractSnippingAreaTests.cpp
 	)
 
 set(TESTUTILS_SRC

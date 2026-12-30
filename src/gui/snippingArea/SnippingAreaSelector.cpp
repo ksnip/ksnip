@@ -91,7 +91,9 @@ void SnippingAreaSelector::handleMouseMove(const QPointF &pos)
 {
 	if(mIsActive) {
 		if(mIsMouseDown) {
-			const auto rect = QRectF(mMouseDownPos, pos).normalized();
+			// Both cursor positions name pixels. Extend the normalized rectangle
+			// past the last pixel regardless of the drag direction.
+			const auto rect = QRectF(mMouseDownPos, pos).normalized().adjusted(0, 0, 1, 1);
 			updateCurrentRect(rect, pos);
 		}
 

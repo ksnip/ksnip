@@ -19,6 +19,29 @@
 
 #include "AbstractSnippingArea.h"
 
+#include <QtMath>
+
+namespace {
+// At 2x scaling, a 720-pixel area ends at mouse position 719.5.
+// Rounding it to 720 would select one pixel outside the area.
+QPoint selectionPixel(const QMouseEvent *event, const QRect &bounds)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    const auto pos = event->position();
+#else
+    // Qt 5 can round localPos() even though the top-level window position
+    // still has the fraction. The selection overlay is a top-level widget.
+    const auto pos = event->windowPos();
+#endif
+    if (bounds.isEmpty()) {
+        return {};
+    }
+    // A drag can reach beyond the edge of the overlay.
+    return {qBound(bounds.left(), qFloor(pos.x()), bounds.right()),
+            qBound(bounds.top(), qFloor(pos.y()), bounds.bottom())};
+}
+}
+
 AbstractSnippingArea::AbstractSnippingArea(const QSharedPointer<IConfig> &config) :
 	mConfig(config),
 	mBackground(nullptr),
@@ -120,7 +143,7 @@ void AbstractSnippingArea::mousePressEvent(QMouseEvent *event)
 
     auto pos = event->pos();
     mResizer->handleMousePress(pos);
-    mSelector->handleMousePress(pos);
+    mSelector->handleMousePress(selectionPixel(event, rect()));
 }
 
 void AbstractSnippingArea::mouseReleaseEvent(QMouseEvent *event)
@@ -144,7 +167,7 @@ void AbstractSnippingArea::mouseMoveEvent(QMouseEvent *event)
 {
     auto pos = event->pos();
     mResizer->handleMouseMove(pos);
-    mSelector->handleMouseMove(pos);
+    mSelector->handleMouseMove(selectionPixel(event, rect()));
     mSelectorInfoText->handleMouseMove(pos);
     mResizerInfoText->handleMouseMove(pos);
     update();

@@ -9,6 +9,9 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/backend/imageGrabber/IImageGrabber.h
 	${CMAKE_SOURCE_DIR}/src/backend/imageGrabber/AbstractImageGrabber.cpp
 	${CMAKE_SOURCE_DIR}/src/backend/imageGrabber/AbstractRectAreaImageGrabber.cpp
+	${CMAKE_SOURCE_DIR}/src/backend/scrolling/ScrollingImageStitcher.cpp
+	${CMAKE_SOURCE_DIR}/src/backend/scrolling/ScrollingCaptureSession.cpp
+	${CMAKE_SOURCE_DIR}/src/backend/scrolling/ScrollingCaptureSession.h
 	${CMAKE_SOURCE_DIR}/src/backend/uploader/IUploader.h
 	${CMAKE_SOURCE_DIR}/src/backend/uploader/UploadHandler.cpp
 	${CMAKE_SOURCE_DIR}/src/backend/uploader/IUploadHandler.h
@@ -91,6 +94,8 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/gui/widgetVisibilityHandler/GnomeWaylandWidgetVisibilityHandler.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/widgetVisibilityHandler/WidgetVisibilityHandlerFactory.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/snippingArea/AbstractSnippingArea.cpp
+	${CMAKE_SOURCE_DIR}/src/gui/scrolling/ScrollingCaptureToolbar.cpp
+	${CMAKE_SOURCE_DIR}/src/gui/scrolling/ScrollingCaptureToolbar.h
 	${CMAKE_SOURCE_DIR}/src/gui/snippingArea/SnippingAreaAdorner.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/snippingArea/AdornerMagnifyingGlass.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/snippingArea/AdornerRulers.cpp

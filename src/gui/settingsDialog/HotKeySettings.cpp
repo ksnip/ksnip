@@ -30,6 +30,7 @@ HotKeySettings::HotKeySettings(const QList<CaptureModes> &captureModes, const QS
 	mCurrentScreenLabel(new QLabel(this)),
 	mActiveWindowLabel(new QLabel(this)),
 	mWindowUnderCursorLabel(new QLabel(this)),
+	mScrollingLabel(new QLabel(this)),
 	mPortalLabel(new QLabel(this)),
 	mRectAreaClearPushButton(new QPushButton(this)),
 	mLastRectAreaClearPushButton(new QPushButton(this)),
@@ -37,6 +38,7 @@ HotKeySettings::HotKeySettings(const QList<CaptureModes> &captureModes, const QS
 	mCurrentScreenClearPushButton(new QPushButton(this)),
 	mActiveWindowClearPushButton(new QPushButton(this)),
 	mWindowUnderCursorClearPushButton(new QPushButton(this)),
+	mScrollingClearPushButton(new QPushButton(this)),
 	mPortalClearPushButton(new QPushButton(this)),
 	mLayout(new QGridLayout(this))
 {
@@ -55,6 +57,7 @@ HotKeySettings::~HotKeySettings()
 	delete mCurrentScreenLabel;
 	delete mActiveWindowLabel;
 	delete mWindowUnderCursorLabel;
+	delete mScrollingLabel;
 	delete mPortalLabel;
 	delete mRectAreaKeySequenceLineEdit;
 	delete mLastRectAreaKeySequenceLineEdit;
@@ -62,6 +65,7 @@ HotKeySettings::~HotKeySettings()
 	delete mCurrentScreenKeySequenceLineEdit;
 	delete mActiveWindowKeySequenceLineEdit;
 	delete mWindowUnderCursorKeySequenceLineEdit;
+	delete mScrollingKeySequenceLineEdit;
 	delete mPortalKeySequenceLineEdit;
 	delete mRectAreaClearPushButton;
 	delete mLastRectAreaClearPushButton;
@@ -69,6 +73,7 @@ HotKeySettings::~HotKeySettings()
 	delete mCurrentScreenClearPushButton;
 	delete mActiveWindowClearPushButton;
 	delete mWindowUnderCursorClearPushButton;
+	delete mScrollingClearPushButton;
 	delete mPortalClearPushButton;
 	delete mLayout;
 }
@@ -82,6 +87,7 @@ void HotKeySettings::saveSettings()
 	mConfig->setCurrentScreenHotKey(mCurrentScreenKeySequenceLineEdit->value());
 	mConfig->setActiveWindowHotKey(mActiveWindowKeySequenceLineEdit->value());
 	mConfig->setWindowUnderCursorHotKey(mWindowUnderCursorKeySequenceLineEdit->value());
+	mConfig->setScrollingHotKey(mScrollingKeySequenceLineEdit->value());
 	mConfig->setPortalHotKey(mPortalKeySequenceLineEdit->value());
 }
 
@@ -94,6 +100,7 @@ void HotKeySettings::initGui()
 	mCurrentScreenKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
 	mActiveWindowKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
 	mWindowUnderCursorKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
+	mScrollingKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
 	mPortalKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
 
 	mEnableGlobalHotKeysCheckBox->setText(tr("Enable Global HotKeys"));
@@ -107,6 +114,7 @@ void HotKeySettings::initGui()
 	mCurrentScreenLabel->setText(tr("Capture current Screen") + QLatin1String(":"));
 	mActiveWindowLabel->setText(tr("Capture active Window") + QLatin1String(":"));
 	mWindowUnderCursorLabel->setText(tr("Capture Window under Cursor") + QLatin1String(":"));
+	mScrollingLabel->setText(tr("Capture Scrolling Area") + QLatin1String(":"));
 	mPortalLabel->setText(tr("Capture using Portal") + QLatin1String(":"));
 
 	auto clearText = tr("Clear");
@@ -127,6 +135,9 @@ void HotKeySettings::initGui()
 
 	mWindowUnderCursorClearPushButton->setText(clearText);
 	connect(mWindowUnderCursorClearPushButton, &QPushButton::clicked, mWindowUnderCursorKeySequenceLineEdit, &KeySequenceLineEdit::clear);
+
+	mScrollingClearPushButton->setText(clearText);
+	connect(mScrollingClearPushButton, &QPushButton::clicked, mScrollingKeySequenceLineEdit, &KeySequenceLineEdit::clear);
 
     mPortalClearPushButton->setText(clearText);
     connect(mPortalClearPushButton, &QPushButton::clicked, mPortalKeySequenceLineEdit, &KeySequenceLineEdit::clear);
@@ -159,9 +170,13 @@ void HotKeySettings::initGui()
 	mLayout->addWidget(mWindowUnderCursorKeySequenceLineEdit, 6, 1, 1, 1);
 	mLayout->addWidget(mWindowUnderCursorClearPushButton, 6, 2, 1, 1);
 
-    mLayout->addWidget(mPortalLabel, 7, 0, 1, 1);
-    mLayout->addWidget(mPortalKeySequenceLineEdit, 7, 1, 1, 1);
-    mLayout->addWidget(mPortalClearPushButton, 7, 2, 1, 1);
+	mLayout->addWidget(mScrollingLabel, 7, 0, 1, 1);
+	mLayout->addWidget(mScrollingKeySequenceLineEdit, 7, 1, 1, 1);
+	mLayout->addWidget(mScrollingClearPushButton, 7, 2, 1, 1);
+
+    mLayout->addWidget(mPortalLabel, 8, 0, 1, 1);
+    mLayout->addWidget(mPortalKeySequenceLineEdit, 8, 1, 1, 1);
+    mLayout->addWidget(mPortalClearPushButton, 8, 2, 1, 1);
 
 	setTitle(tr("Global HotKeys"));
 	setLayout(mLayout);
@@ -177,6 +192,7 @@ void HotKeySettings::loadConfig()
 	mCurrentScreenKeySequenceLineEdit->setValue(mConfig->currentScreenHotKey());
 	mActiveWindowKeySequenceLineEdit->setValue(mConfig->activeWindowHotKey());
 	mWindowUnderCursorKeySequenceLineEdit->setValue(mConfig->windowUnderCursorHotKey());
+	mScrollingKeySequenceLineEdit->setValue(mConfig->scrollingHotKey());
 	mPortalKeySequenceLineEdit->setValue(mConfig->portalHotKey());
 	globalHotKeysStateChanged();
 }
@@ -190,6 +206,7 @@ void HotKeySettings::globalHotKeysStateChanged()
 	auto isCurrentScreenSupported = mCaptureModes.contains(CaptureModes::CurrentScreen);
 	auto isActiveWindowSupported = mCaptureModes.contains(CaptureModes::ActiveWindow);
 	auto isWindowUnderCursorSupported = mCaptureModes.contains(CaptureModes::WindowUnderCursor);
+	auto isScrollingSupported = mCaptureModes.contains(CaptureModes::Scrolling);
 	auto isPortalSupported = mCaptureModes.contains(CaptureModes::Portal);
 
 	mRectAreaLabel->setEnabled(hotKeysEnabled && isRectAreaSupported);
@@ -215,6 +232,10 @@ void HotKeySettings::globalHotKeysStateChanged()
 	mWindowUnderCursorLabel->setEnabled(hotKeysEnabled && isWindowUnderCursorSupported);
 	mWindowUnderCursorKeySequenceLineEdit->setEnabled(hotKeysEnabled && isWindowUnderCursorSupported);
 	mWindowUnderCursorClearPushButton->setEnabled(hotKeysEnabled && isWindowUnderCursorSupported);
+
+	mScrollingLabel->setEnabled(hotKeysEnabled && isScrollingSupported);
+	mScrollingKeySequenceLineEdit->setEnabled(hotKeysEnabled && isScrollingSupported);
+	mScrollingClearPushButton->setEnabled(hotKeysEnabled && isScrollingSupported);
 
     mPortalLabel->setEnabled(hotKeysEnabled && isPortalSupported);
     mPortalKeySequenceLineEdit->setEnabled(hotKeysEnabled && isPortalSupported);

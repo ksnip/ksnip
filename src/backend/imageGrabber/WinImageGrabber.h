@@ -35,6 +35,7 @@ public:
 protected:
 	QRect fullScreenRect() const override;
 	QRect activeWindowRect() const override;
+	void activateWindowAt(const QPoint &position) override;
 	CursorDto getCursorWithPosition() const override;
 
 private:

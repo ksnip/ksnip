@@ -209,6 +209,12 @@ public:
 	QColor snippingAdornerColor() const override;
 	void setSnippingAdornerColor(const QColor &color) override;
 
+	bool scrollingCaptureToolbarBorderEnabled() const override;
+	void setScrollingCaptureToolbarBorderEnabled(bool enabled) override;
+
+	QColor scrollingCaptureToolbarBorderColor() const override;
+	void setScrollingCaptureToolbarBorderColor(const QColor &color) override;
+
 	int snippingAreaTransparency() const override;
 	void setSnippingAreaTransparency(int transparency) override;
 
@@ -338,6 +344,9 @@ public:
 
 	QKeySequence windowUnderCursorHotKey() const override;
 	void setWindowUnderCursorHotKey(const QKeySequence &keySequence) override;
+
+	QKeySequence scrollingHotKey() const override;
+	void setScrollingHotKey(const QKeySequence &keySequence) override;
 
 	QKeySequence portalHotKey() const override;
 	void setPortalHotKey(const QKeySequence &keySequence) override;

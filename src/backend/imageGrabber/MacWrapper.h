@@ -26,11 +26,14 @@
 
 #include "src/common/dtos/CursorDto.h"
 
+class QWidget;
 class MacWrapper
 {
 public:
     QRect getFullScreenRect() const;
     CursorDto getCursorWithPosition() const;
+    void activateWindowAt(const QPoint &position) const;
+    static void preventWindowHidingOnDeactivate(QWidget *widget);
 };
 
 

@@ -38,6 +38,7 @@ CommandLine::~CommandLine()
     delete mCurrentScreenOption;
     delete mActiveWindowOption;
     delete mWindowUnderCursorOption;
+    delete mScrollingOption;
     delete mPortalOption;
     delete mDelayOption;
     delete mCursorOption;
@@ -68,8 +69,11 @@ void CommandLine::addImageGrabberOptions(const QList<CaptureModes> &captureModes
     if (captureModes.contains(CaptureModes::WindowUnderCursor)) {
         mWindowUnderCursorOption = addOption(QLatin1String("u"), QLatin1String("windowundercursor"), QLatin1String("Capture the window that is currently under the mouse cursor."));
     }
+    if (captureModes.contains(CaptureModes::Scrolling)) {
+        mScrollingOption = addOption(QLatin1String("S"), QLatin1String("scrolling"), QLatin1String("Select a rectangular area and capture it while scrolling, then stitch the frames."));
+    }
     if (captureModes.contains(CaptureModes::Portal)) {
-        mWindowUnderCursorOption = addOption(QLatin1String("t"), QLatin1String("portal"), QLatin1String("Uses the screenshot Portal for taking screenshot."));
+        mPortalOption = addOption(QLatin1String("t"), QLatin1String("portal"), QLatin1String("Uses the screenshot Portal for taking screenshot."));
     }
 }
 
@@ -137,6 +141,11 @@ bool CommandLine::isWindowsUnderCursorSet() const
     return mWindowUnderCursorOption != nullptr && isSet(*mWindowUnderCursorOption);
 }
 
+bool CommandLine::isScrollingSet() const
+{
+    return mScrollingOption != nullptr && isSet(*mScrollingOption);
+}
+
 bool CommandLine::isPortalSet() const
 {
     return mPortalOption != nullptr && isSet(*mPortalOption);
@@ -186,7 +195,7 @@ QString CommandLine::saveToPath() const
 
 bool CommandLine::isCaptureModeSet() const
 {
-    return isRectAreaSet() || isLastRectAreaSet() || isFullScreenSet() || isCurrentScreenSet() || isActiveWindowSet() || isWindowsUnderCursorSet();
+    return isRectAreaSet() || isLastRectAreaSet() || isFullScreenSet() || isCurrentScreenSet() || isActiveWindowSet() || isWindowsUnderCursorSet() || isScrollingSet() || isPortalSet();
 }
 
 bool CommandLine::isUploadSet() const
@@ -206,6 +215,8 @@ CaptureModes CommandLine::captureMode() const
         return CaptureModes::WindowUnderCursor;
     } else if (isLastRectAreaSet()) {
 	    return CaptureModes::LastRectArea;
+    } else if (isScrollingSet()) {
+        return CaptureModes::Scrolling;
     } else if (isPortalSet()) {
         return CaptureModes::Portal;
     } else {

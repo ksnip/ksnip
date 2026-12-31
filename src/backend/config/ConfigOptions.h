@@ -83,6 +83,8 @@ public:
 	static QString snippingCursorSizeString();
 	static QString snippingCursorColorString();
 	static QString snippingAdornerColorString();
+	static QString scrollingCaptureToolbarBorderEnabledString();
+	static QString scrollingCaptureToolbarBorderColorString();
 	static QString snippingAreaTransparencyString();
 	static QString lastRectAreaString();
 	static QString forceGenericWaylandEnabledString();
@@ -115,6 +117,7 @@ public:
 	static QString currentScreenHotKeyString();
 	static QString activeWindowHotKeyString();
 	static QString windowUnderCursorHotKeyString();
+	static QString scrollingHotKeyString();
 	static QString portalHotKeyString();
 	static QString uploaderTypeString();
 	static QString canvasColorString();

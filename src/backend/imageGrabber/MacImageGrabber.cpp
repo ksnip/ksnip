@@ -28,6 +28,7 @@ MacImageGrabber::MacImageGrabber(const QSharedPointer<IConfig> &config) :
 	addSupportedCaptureMode(CaptureModes::LastRectArea);
     addSupportedCaptureMode(CaptureModes::FullScreen);
     addSupportedCaptureMode(CaptureModes::CurrentScreen);
+    addSupportedCaptureMode(CaptureModes::Scrolling);
 }
 
 QRect MacImageGrabber::fullScreenRect() const
@@ -39,6 +40,11 @@ QRect MacImageGrabber::activeWindowRect() const
 {
     // Not supported for MacOs
     return {};
+}
+
+void MacImageGrabber::activateWindowAt(const QPoint &position)
+{
+    mMacWrapper->activateWindowAt(position);
 }
 
 CursorDto MacImageGrabber::getCursorWithPosition() const

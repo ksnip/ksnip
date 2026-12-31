@@ -194,6 +194,12 @@ public:
 	MOCK_METHOD(QColor, snippingAdornerColor, (), (const, override));
 	MOCK_METHOD(void, setSnippingAdornerColor, (const QColor &color), (override));
 
+	MOCK_METHOD(bool, scrollingCaptureToolbarBorderEnabled, (), (const, override));
+	MOCK_METHOD(void, setScrollingCaptureToolbarBorderEnabled, (bool enabled), (override));
+
+	MOCK_METHOD(QColor, scrollingCaptureToolbarBorderColor, (), (const, override));
+	MOCK_METHOD(void, setScrollingCaptureToolbarBorderColor, (const QColor &color), (override));
+
 	MOCK_METHOD(int, snippingAreaTransparency, (), (const, override));
 	MOCK_METHOD(void, setSnippingAreaTransparency, (int transparency), (override));
 
@@ -326,6 +332,9 @@ public:
 
 	MOCK_METHOD(QKeySequence, portalHotKey, (), (const, override));
 	MOCK_METHOD(void, setPortalHotKey, (const QKeySequence &keySequence), (override));
+
+	MOCK_METHOD(QKeySequence, scrollingHotKey, (), (const, override));
+	MOCK_METHOD(void, setScrollingHotKey, (const QKeySequence &keySequence), (override));
 
 	// Actions
 

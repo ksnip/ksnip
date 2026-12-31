@@ -309,6 +309,16 @@ QString ConfigOptions::snippingAdornerColorString()
 	return imageGrabberSectionString() + QLatin1String("SnippingAdornerColor");
 }
 
+QString ConfigOptions::scrollingCaptureToolbarBorderEnabledString()
+{
+	return imageGrabberSectionString() + QLatin1String("ScrollingCaptureToolbarBorderEnabled");
+}
+
+QString ConfigOptions::scrollingCaptureToolbarBorderColorString()
+{
+	return imageGrabberSectionString() + QLatin1String("ScrollingCaptureToolbarBorderColor");
+}
+
 QString ConfigOptions::snippingAreaTransparencyString()
 {
 	return imageGrabberSectionString() + QLatin1String("SnippingAreaTransparency");
@@ -577,6 +587,11 @@ QString ConfigOptions::activeWindowHotKeyString()
 QString ConfigOptions::windowUnderCursorHotKeyString()
 {
 	return hotKeysSectionString() + QLatin1String("WindowUnderCursorHotKey");
+}
+
+QString ConfigOptions::scrollingHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("ScrollingHotKey");
 }
 
 QString ConfigOptions::portalHotKeyString()

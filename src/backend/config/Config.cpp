@@ -871,6 +871,32 @@ void Config::setSnippingAdornerColor(const QColor& color)
 	saveValue(ConfigOptions::snippingAdornerColorString(), color);
 }
 
+bool Config::scrollingCaptureToolbarBorderEnabled() const
+{
+	return loadValue(ConfigOptions::scrollingCaptureToolbarBorderEnabledString(), true).toBool();
+}
+
+void Config::setScrollingCaptureToolbarBorderEnabled(bool enabled)
+{
+	if (scrollingCaptureToolbarBorderEnabled() == enabled) {
+		return;
+	}
+	saveValue(ConfigOptions::scrollingCaptureToolbarBorderEnabledString(), enabled);
+}
+
+QColor Config::scrollingCaptureToolbarBorderColor() const
+{
+	return loadValue(ConfigOptions::scrollingCaptureToolbarBorderColorString(), snippingAdornerColor()).value<QColor>();
+}
+
+void Config::setScrollingCaptureToolbarBorderColor(const QColor &color)
+{
+	if (scrollingCaptureToolbarBorderColor() == color) {
+		return;
+	}
+	saveValue(ConfigOptions::scrollingCaptureToolbarBorderColorString(), color);
+}
+
 int Config::snippingAreaTransparency() const
 {
 	return loadValue(ConfigOptions::snippingAreaTransparencyString(), 150).value<int>();
@@ -1335,6 +1361,20 @@ void Config::setWindowUnderCursorHotKey(const QKeySequence &keySequence)
 		return;
 	}
 	saveValue(ConfigOptions::windowUnderCursorHotKeyString(), keySequence);
+	emit hotKeysChanged();
+}
+
+QKeySequence Config::scrollingHotKey() const
+{
+	return loadValue(ConfigOptions::scrollingHotKeyString(), QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_S)).value<QKeySequence>();
+}
+
+void Config::setScrollingHotKey(const QKeySequence &keySequence)
+{
+	if (scrollingHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::scrollingHotKeyString(), keySequence);
 	emit hotKeysChanged();
 }
 

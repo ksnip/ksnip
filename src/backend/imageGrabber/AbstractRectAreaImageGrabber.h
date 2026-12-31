@@ -53,6 +53,7 @@ protected:
 	virtual bool isSnippingAreaBackgroundTransparent() const;
 	virtual CursorDto getCursorWithPosition() const = 0;
 	virtual CursorDto getCursorRelativeToScreenshot() const;
+	virtual void activateWindowAt(const QPoint &position);
 
 protected slots:
 	void prepareGrab();
@@ -70,7 +71,9 @@ private:
 	CursorDto getCursorImageWithPositionFromCorrectSource() const;
 	bool isRectAreaCaptureWithBackground() const;
 	bool isRectAreaCaptureWithoutBackground() const;
-    void storeCursorForPostProcessing(const QRect &screenRect);
+	bool isRectAreaSelectionMode() const;
+	void startScrollingCapture();
+	void storeCursorForPostProcessing(const QRect &screenRect);
 };
 
 #endif // KSNIP_ABSTRACTRECTAREAIMAGEGRABBER_H

@@ -52,6 +52,7 @@ void GlobalHotKeyHandler::setupHotKeys()
 		createHotKey(mConfig->currentScreenHotKey(), CaptureModes::CurrentScreen);
 		createHotKey(mConfig->activeWindowHotKey(), CaptureModes::ActiveWindow);
 		createHotKey(mConfig->windowUnderCursorHotKey(), CaptureModes::WindowUnderCursor);
+		createHotKey(mConfig->scrollingHotKey(), CaptureModes::Scrolling);
         createHotKey(mConfig->portalHotKey(), CaptureModes::Portal);
 
 		auto actions = mConfig->actions();

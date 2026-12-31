@@ -28,16 +28,19 @@ SnippingAreaSettings::SnippingAreaSettings(const QSharedPointer<IConfig> &config
 	mSnippingAreaMagnifyingGlassCheckbox(new QCheckBox(this)),
 	mAllowResizingRectSelectionCheckbox(new QCheckBox(this)),
 	mShowSnippingAreaInfoTextCheckbox(new QCheckBox(this)),
+	mScrollingToolbarBorderEnabledCheckbox(new QCheckBox(this)),
 	mSnippingAreaOffsetEnabledCheckbox(new QCheckBox(this)),
 	mSnippingCursorSizeLabel(new QLabel(this)),
 	mSnippingCursorColorLabel(new QLabel(this)),
 	mSnippingAdornerColorLabel(new QLabel(this)),
+	mScrollingToolbarBorderColorLabel(new QLabel(this)),
 	mSnippingAreaTransparencyLabel(new QLabel(this)),
 	mSnippingAreaOffsetXLabel(new QLabel(this)),
 	mSnippingAreaOffsetYLabel(new QLabel(this)),
 	mSnippingCursorSizeCombobox(new NumericComboBox(1, 2, 3)),
 	mSnippingCursorColorButton(new ColorButton(this)),
 	mSnippingAdornerColorButton(new ColorButton(this)),
+	mScrollingToolbarBorderColorButton(new ColorButton(this)),
 	mSnippingAreaTransparencySpinBox(new QSpinBox(this)),
 	mSnippingAreaOffsetXSpinBox(new QDoubleSpinBox(this)),
 	mSnippingAreaOffsetYSpinBox(new QDoubleSpinBox(this)),
@@ -62,6 +65,8 @@ void SnippingAreaSettings::saveSettings()
 	mConfig->setShowSnippingAreaInfoText(mShowSnippingAreaInfoTextCheckbox->isChecked());
 	mConfig->setSnippingCursorColor(mSnippingCursorColorButton->color());
 	mConfig->setSnippingAdornerColor(mSnippingAdornerColorButton->color());
+	mConfig->setScrollingCaptureToolbarBorderEnabled(mScrollingToolbarBorderEnabledCheckbox->isChecked());
+	mConfig->setScrollingCaptureToolbarBorderColor(mScrollingToolbarBorderColorButton->color());
 	mConfig->setSnippingCursorSize(mSnippingCursorSizeCombobox->value());
 	mConfig->setSnippingAreaTransparency(mSnippingAreaTransparencySpinBox->value());
 	mConfig->setSnippingAreaOffsetEnable(mSnippingAreaOffsetEnabledCheckbox->isChecked());
@@ -117,6 +122,18 @@ void SnippingAreaSettings::initGui()
 	mSnippingAdornerColorButton->setMinimumWidth(fixedButtonWidth);
 	mSnippingAdornerColorButton->setToolTip(mSnippingAdornerColorLabel->toolTip());
 
+	mScrollingToolbarBorderEnabledCheckbox->setText(tr("Show border on scrolling capture toolbar"));
+	mScrollingToolbarBorderEnabledCheckbox->setToolTip(tr("Draws a border around the floating scrolling\n"
+														  "capture toolbar so it is easier to see."));
+	connect(mScrollingToolbarBorderEnabledCheckbox, &QCheckBox::stateChanged, this, &SnippingAreaSettings::scrollingToolbarBorderEnabledStateChanged);
+
+	mScrollingToolbarBorderColorLabel->setText(tr("Scrolling capture toolbar border color") + QLatin1String(":"));
+	mScrollingToolbarBorderColorLabel->setToolTip(tr("Sets the color of the border around the floating\n"
+													 "scrolling capture toolbar. Defaults to the\n"
+													 "Snipping Area adorner color."));
+	mScrollingToolbarBorderColorButton->setMinimumWidth(fixedButtonWidth);
+	mScrollingToolbarBorderColorButton->setToolTip(mScrollingToolbarBorderColorLabel->toolTip());
+
 	mSnippingCursorSizeLabel->setText(tr("Snipping Area cursor thickness") + QLatin1String(":"));
 	mSnippingCursorSizeLabel->setToolTip(tr("Sets the thickness of the snipping area cursor."));
 	mSnippingCursorSizeCombobox->setMinimumWidth(fixedButtonWidth);
@@ -161,18 +178,21 @@ void SnippingAreaSettings::initGui()
 	mLayout->setRowMinimumHeight(6, 15);
 	mLayout->addWidget(mSnippingAdornerColorLabel, 7, 0, 1, 3);
 	mLayout->addWidget(mSnippingAdornerColorButton, 7, 3, Qt::AlignLeft);
-	mLayout->addWidget(mSnippingCursorColorLabel, 8, 0, 1, 3);
-	mLayout->addWidget(mSnippingCursorColorButton, 8, 3, Qt::AlignLeft);
-	mLayout->addWidget(mSnippingCursorSizeLabel, 9, 0, 1, 3);
-	mLayout->addWidget(mSnippingCursorSizeCombobox, 9, 3, Qt::AlignLeft);
-	mLayout->addWidget(mSnippingAreaTransparencyLabel, 10, 0, 1, 3);
-	mLayout->addWidget(mSnippingAreaTransparencySpinBox, 10, 3, Qt::AlignLeft);
-    mLayout->setRowMinimumHeight(11, 15);
-	mLayout->addWidget(mSnippingAreaOffsetEnabledCheckbox, 12, 0, 1, 5);
-	mLayout->addWidget(mSnippingAreaOffsetXLabel, 13, 1, 1, 1);
-	mLayout->addWidget(mSnippingAreaOffsetXSpinBox, 13, 2, Qt::AlignLeft);
-    mLayout->addWidget(mSnippingAreaOffsetYLabel, 14, 1, 1, 1);
-    mLayout->addWidget(mSnippingAreaOffsetYSpinBox, 14, 2, Qt::AlignLeft);
+	mLayout->addWidget(mScrollingToolbarBorderEnabledCheckbox, 8, 0, 1, 5);
+	mLayout->addWidget(mScrollingToolbarBorderColorLabel, 9, 0, 1, 3);
+	mLayout->addWidget(mScrollingToolbarBorderColorButton, 9, 3, Qt::AlignLeft);
+	mLayout->addWidget(mSnippingCursorColorLabel, 10, 0, 1, 3);
+	mLayout->addWidget(mSnippingCursorColorButton, 10, 3, Qt::AlignLeft);
+	mLayout->addWidget(mSnippingCursorSizeLabel, 11, 0, 1, 3);
+	mLayout->addWidget(mSnippingCursorSizeCombobox, 11, 3, Qt::AlignLeft);
+	mLayout->addWidget(mSnippingAreaTransparencyLabel, 12, 0, 1, 3);
+	mLayout->addWidget(mSnippingAreaTransparencySpinBox, 12, 3, Qt::AlignLeft);
+    mLayout->setRowMinimumHeight(13, 15);
+	mLayout->addWidget(mSnippingAreaOffsetEnabledCheckbox, 14, 0, 1, 5);
+	mLayout->addWidget(mSnippingAreaOffsetXLabel, 15, 1, 1, 1);
+	mLayout->addWidget(mSnippingAreaOffsetXSpinBox, 15, 2, Qt::AlignLeft);
+    mLayout->addWidget(mSnippingAreaOffsetYLabel, 16, 1, 1, 1);
+    mLayout->addWidget(mSnippingAreaOffsetYSpinBox, 16, 2, Qt::AlignLeft);
 
 	setTitle(tr("Snipping Area"));
 	setLayout(mLayout);
@@ -190,6 +210,8 @@ void SnippingAreaSettings::loadConfig()
 	mShowSnippingAreaInfoTextCheckbox->setChecked(mConfig->showSnippingAreaInfoText());
 	mSnippingCursorColorButton->setColor(mConfig->snippingCursorColor());
 	mSnippingAdornerColorButton->setColor(mConfig->snippingAdornerColor());
+	mScrollingToolbarBorderEnabledCheckbox->setChecked(mConfig->scrollingCaptureToolbarBorderEnabled());
+	mScrollingToolbarBorderColorButton->setColor(mConfig->scrollingCaptureToolbarBorderColor());
 	mSnippingCursorSizeCombobox->setValue(mConfig->snippingCursorSize());
 	mSnippingAreaTransparencySpinBox->setValue(mConfig->snippingAreaTransparency());
 	mSnippingAreaOffsetEnabledCheckbox->setChecked(mConfig->snippingAreaOffsetEnable());
@@ -198,6 +220,7 @@ void SnippingAreaSettings::loadConfig()
 
 	freezeImageWhileSnippingStateChanged();
     snippingAreaOffsetEnableStateChanged();
+    scrollingToolbarBorderEnabledStateChanged();
 }
 
 void SnippingAreaSettings::freezeImageWhileSnippingStateChanged()
@@ -212,4 +235,11 @@ void SnippingAreaSettings::snippingAreaOffsetEnableStateChanged()
     mSnippingAreaOffsetYLabel->setEnabled(isEnabled);
     mSnippingAreaOffsetXSpinBox->setEnabled(isEnabled);
     mSnippingAreaOffsetYSpinBox->setEnabled(isEnabled);
+}
+
+void SnippingAreaSettings::scrollingToolbarBorderEnabledStateChanged()
+{
+	auto isEnabled = mScrollingToolbarBorderEnabledCheckbox->isChecked();
+	mScrollingToolbarBorderColorLabel->setEnabled(isEnabled);
+	mScrollingToolbarBorderColorButton->setEnabled(isEnabled);
 }

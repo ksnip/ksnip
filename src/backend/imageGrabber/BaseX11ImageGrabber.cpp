@@ -29,6 +29,7 @@ BaseX11ImageGrabber::BaseX11ImageGrabber(X11Wrapper *x11Wrapper, const QSharedPo
 	addSupportedCaptureMode(CaptureModes::FullScreen);
 	addSupportedCaptureMode(CaptureModes::CurrentScreen);
 	addSupportedCaptureMode(CaptureModes::ActiveWindow);
+	addSupportedCaptureMode(CaptureModes::Scrolling);
 }
 
 BaseX11ImageGrabber::~BaseX11ImageGrabber()
@@ -45,6 +46,12 @@ QRect BaseX11ImageGrabber::activeWindowRect() const
 {
 	auto rect = mX11Wrapper->getActiveWindowRect();
 	return mHdpiScaler.unscale(rect);
+}
+
+void BaseX11ImageGrabber::activateWindowAt(const QPoint &position)
+{
+	const auto nativePosition = mHdpiScaler.scale(QRect(position, QSize(1, 1))).topLeft();
+	mX11Wrapper->activateWindowAt(nativePosition);
 }
 
 QRect BaseX11ImageGrabber::fullScreenRect() const

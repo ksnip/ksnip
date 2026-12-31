@@ -43,6 +43,7 @@ public:
     virtual QRect getFullScreenRect() const;
     virtual QRect getActiveWindowRect() const;
 	virtual CursorDto getCursorWithPosition() const;
+	virtual void activateWindowAt(const QPoint &position) const;
 
 protected:
 	QPoint getNativeCursorPosition() const;

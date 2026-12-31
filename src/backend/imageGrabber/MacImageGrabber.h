@@ -37,6 +37,7 @@ protected slots:
 	CursorDto getCursorWithPosition() const override;
 	CursorDto getCursorRelativeToScreenshot() const override;
 	QPixmap getScreenshot() const override;
+	void activateWindowAt(const QPoint &position) override;
 
 private:
     MacWrapper *mMacWrapper;

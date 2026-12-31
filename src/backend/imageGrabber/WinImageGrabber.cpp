@@ -28,6 +28,7 @@ WinImageGrabber::WinImageGrabber(const QSharedPointer<IConfig> &config) :
 	addSupportedCaptureMode(CaptureModes::FullScreen);
 	addSupportedCaptureMode(CaptureModes::ActiveWindow);
 	addSupportedCaptureMode(CaptureModes::CurrentScreen);
+	addSupportedCaptureMode(CaptureModes::Scrolling);
 }
 
 QRect WinImageGrabber::activeWindowRect() const
@@ -40,6 +41,12 @@ QRect WinImageGrabber::fullScreenRect() const
 {
     auto rect = mWinWrapper->getFullScreenRect();
     return mHdpiScaler.unscale(rect);
+}
+
+void WinImageGrabber::activateWindowAt(const QPoint &position)
+{
+	const auto nativePosition = mHdpiScaler.scale(QRect(position, QSize(1, 1))).topLeft();
+	mWinWrapper->activateWindowAt(nativePosition);
 }
 
 CursorDto WinImageGrabber::getCursorWithPosition() const

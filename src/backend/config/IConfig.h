@@ -205,6 +205,12 @@ public:
 	virtual QColor snippingAdornerColor() const = 0;
 	virtual void setSnippingAdornerColor(const QColor &color) = 0;
 
+	virtual bool scrollingCaptureToolbarBorderEnabled() const = 0;
+	virtual void setScrollingCaptureToolbarBorderEnabled(bool enabled) = 0;
+
+	virtual QColor scrollingCaptureToolbarBorderColor() const = 0;
+	virtual void setScrollingCaptureToolbarBorderColor(const QColor &color) = 0;
+
 	virtual int snippingAreaTransparency() const = 0;
 	virtual void setSnippingAreaTransparency(int transparency) = 0;
 
@@ -334,6 +340,9 @@ public:
 
 	virtual QKeySequence windowUnderCursorHotKey() const = 0;
 	virtual void setWindowUnderCursorHotKey(const QKeySequence &keySequence) = 0;
+
+	virtual QKeySequence scrollingHotKey() const = 0;
+	virtual void setScrollingHotKey(const QKeySequence &keySequence) = 0;
 
 	virtual QKeySequence portalHotKey() const = 0;
 	virtual void setPortalHotKey(const QKeySequence &keySequence) = 0;

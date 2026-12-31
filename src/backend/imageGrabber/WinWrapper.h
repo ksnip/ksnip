@@ -34,6 +34,7 @@ public:
     QRect getFullScreenRect() const;
     QRect getActiveWindowRect() const;
 	CursorDto getCursorWithPosition() const;
+	void activateWindowAt(const QPoint &position) const;
 
 private:
     QPixmap getCursorPixmap(const CURSORINFO &cursor) const;

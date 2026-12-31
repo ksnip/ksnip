@@ -208,11 +208,6 @@ void AbstractRectAreaImageGrabber::startScrollingCapture()
 {
 	const auto captureRect = mCaptureRect;
 
-	// Make sure the application that is visible inside the selected area owns
-	// the input focus again before scrolling starts. Otherwise the scroll wheel
-	// keeps going to this (now hidden) process until the user clicks the window.
-	activateWindowAt(captureRect.center());
-
 	// When the snipping area froze the screen, its background is a pristine
 	// screenshot taken before the overlay and its cursor were drawn. Using it
 	// as the first frame keeps the selection crosshair out of the result.
@@ -230,6 +225,13 @@ void AbstractRectAreaImageGrabber::startScrollingCapture()
 	});
 	connect(session, &ScrollingCaptureSession::canceled, this, &IImageGrabber::canceled);
 	session->start();
+
+	// Make sure the application that is visible inside the selected area owns
+	// the input focus again before scrolling starts. Otherwise the scroll wheel
+	// keeps going to this (now hidden) process until the user clicks the window.
+	// This has to happen after the session has shown its toolbar, because
+	// showing any window of this process would otherwise reclaim the focus.
+	activateWindowAt(captureRect.center());
 }
 
 void AbstractRectAreaImageGrabber::activateWindowAt(const QPoint &position)

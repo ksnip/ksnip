@@ -20,11 +20,13 @@
 #include "MacWrapper.h"
 
 #import <AppKit/AppKit.h>
+#import <CoreGraphics/CGWindow.h>
 
 #include <QCursor>
 #include <QGuiApplication>
 #include <QImage>
 #include <QScreen>
+#include <QWidget>
 
 QRect MacWrapper::getFullScreenRect() const
 {
@@ -32,6 +34,79 @@ QRect MacWrapper::getFullScreenRect() const
     auto screenWidth = (int)CGDisplayPixelsWide(mainDisplayID);
     auto screenHeight = (int)CGDisplayPixelsHigh(mainDisplayID);
     return {0, 0, screenWidth, screenHeight};
+}
+
+/*
+ * Brings the application that owns the frontmost window at the given point to
+ * the front, so that scroll wheel events reach the window the user selected
+ * instead of ksnip after the snipping area has closed.
+ */
+void MacWrapper::activateWindowAt(const QPoint &position) const
+{
+    auto windowList = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID);
+    if (windowList == nullptr) {
+        return;
+    }
+
+    auto ownPid = [[NSProcessInfo processInfo] processIdentifier];
+    NSRunningApplication *targetApplication = nil;
+
+    auto count = CFArrayGetCount(windowList);
+    for (CFIndex i = 0; i < count; i++) {
+        auto info = (CFDictionaryRef)CFArrayGetValueAtIndex(windowList, i);
+        if (info == nullptr) {
+            continue;
+        }
+
+        int layer = 0;
+        auto layerNumber = (CFNumberRef)CFDictionaryGetValue(info, kCGWindowLayer);
+        if (layerNumber == nullptr || !CFNumberGetValue(layerNumber, kCFNumberIntType, &layer) || layer != 0) {
+            continue;
+        }
+
+        int ownerPid = 0;
+        auto pidNumber = (CFNumberRef)CFDictionaryGetValue(info, kCGWindowOwnerPID);
+        if (pidNumber == nullptr || !CFNumberGetValue(pidNumber, kCFNumberIntType, &ownerPid) || ownerPid == ownPid) {
+            continue;
+        }
+
+        auto boundsDictionary = (CFDictionaryRef)CFDictionaryGetValue(info, kCGWindowBounds);
+        CGRect bounds = CGRectZero;
+        if (boundsDictionary == nullptr || !CGRectMakeWithDictionaryRepresentation(boundsDictionary, &bounds)) {
+            continue;
+        }
+
+        if (!CGRectContainsPoint(bounds, CGPointMake(position.x(), position.y()))) {
+            continue;
+        }
+
+        targetApplication = [NSRunningApplication runningApplicationWithProcessIdentifier:ownerPid];
+        break;
+    }
+
+    CFRelease(windowList);
+
+    if (targetApplication != nil) {
+        [targetApplication activateWithOptions:NSApplicationActivateIgnoringOtherApps];
+    }
+}
+
+/*
+ * Qt::Tool windows are backed by NSPanel on macOS, which hides itself as soon as
+ * the application is deactivated. The scrolling toolbar has to stay visible
+ * while the captured application is activated again, so turn that behaviour off.
+ */
+void MacWrapper::preventWindowHidingOnDeactivate(QWidget *widget)
+{
+    if (widget == nullptr) {
+        return;
+    }
+
+    auto view = (__bridge NSView *)reinterpret_cast<void *>(widget->winId());
+    auto window = view != nil ? [view window] : nil;
+    if (window != nil) {
+        [window setHidesOnDeactivate:NO];
+    }
 }
 
 /*

@@ -23,6 +23,10 @@
 #include <QPainter>
 #include <QScreen>
 
+#ifdef Q_OS_MACOS
+#include "src/backend/imageGrabber/MacWrapper.h"
+#endif
+
 namespace {
 constexpr qreal kBorderWidth = 2.0;
 }
@@ -91,6 +95,9 @@ void ScrollingCaptureToolbar::showNear(const QRect &captureRect)
 	move(x, y);
 	show();
 	raise();
+#ifdef Q_OS_MACOS
+	MacWrapper::preventWindowHidingOnDeactivate(this);
+#endif
 }
 
 void ScrollingCaptureToolbar::setStatus(const QString &status)

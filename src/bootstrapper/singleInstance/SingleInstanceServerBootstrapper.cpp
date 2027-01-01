@@ -46,6 +46,13 @@ void SingleInstanceServerBootstrapper::startServer() const
 void SingleInstanceServerBootstrapper::processData(const QByteArray &data)
 {
 	mLogger->log(QLatin1String("Single instance server received data from client"));
+	// When started with a command line capture, no main window exists until the
+	// capture has finished, so there is nothing yet that could handle the request.
+	if (mMainWindow == nullptr) {
+		mLogger->log(QLatin1String("Single instance server has no main window yet, ignoring request"));
+		return;
+	}
+
 	auto parameter = mParameterTranslator.translate(data);
 	switch (parameter.startupMode) {
 		case SingleInstanceStartupModes::Start:

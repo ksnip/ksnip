@@ -50,7 +50,7 @@ void ThemeHelper::apply(Theme theme, const QString &applicationStyle, QApplicati
 			break;
 		case Theme::Light:
 			app.setStyle(QStyleFactory::create(QLatin1String("Fusion")));
-			app.setPalette(app.style()->standardPalette());
+			app.setPalette(lightFusionPalette());
 			break;
 		default:
 			// System theme: keep the platform provided color scheme and the
@@ -84,4 +84,52 @@ QPalette ThemeHelper::darkFusionPalette()
 	darkPalette.setColor(QPalette::HighlightedText, Qt::white);
 	darkPalette.setColor(QPalette::Disabled, QPalette::HighlightedText, QColor(127, 127, 127));
 	return darkPalette;
+}
+
+QPalette ThemeHelper::lightFusionPalette()
+{
+	// QStyle::standardPalette() derives the Fusion palette from the platform
+	// color scheme since Qt 6.5, so on a system in dark mode it returns the
+	// dark palette and the Light theme would stay dark. Build the light
+	// palette explicitly so that Light ignores the system color scheme.
+	const QColor backGround(239, 239, 239);
+	const QColor light = backGround.lighter(150);
+	const QColor mid = backGround.darker(130);
+	const QColor midLight = mid.lighter(110);
+	const QColor dark = backGround.darker(150);
+	const QColor darkDisabled = QColor(209, 209, 209).darker(110);
+	const QColor text = Qt::black;
+	const QColor highlight(48, 140, 198);
+	const QColor disabledText(190, 190, 190);
+	const QColor shadow = dark.darker(135);
+	const QColor disabledShadow = shadow.lighter(150);
+	const QColor disabledHighlight(145, 145, 145);
+	QColor placeholder = text;
+	placeholder.setAlpha(128);
+
+	QPalette palette(Qt::black, backGround, light, dark, mid, text, Qt::white);
+	palette.setBrush(QPalette::Midlight, midLight);
+	palette.setBrush(QPalette::Button, backGround);
+	palette.setBrush(QPalette::Shadow, shadow);
+	palette.setBrush(QPalette::HighlightedText, Qt::white);
+
+	palette.setBrush(QPalette::Disabled, QPalette::Text, disabledText);
+	palette.setBrush(QPalette::Disabled, QPalette::WindowText, disabledText);
+	palette.setBrush(QPalette::Disabled, QPalette::ButtonText, disabledText);
+	palette.setBrush(QPalette::Disabled, QPalette::Base, backGround);
+	palette.setBrush(QPalette::Disabled, QPalette::Dark, darkDisabled);
+	palette.setBrush(QPalette::Disabled, QPalette::Shadow, disabledShadow);
+
+	palette.setBrush(QPalette::Active, QPalette::Highlight, highlight);
+	palette.setBrush(QPalette::Inactive, QPalette::Highlight, highlight);
+	palette.setBrush(QPalette::Disabled, QPalette::Highlight, disabledHighlight);
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+	palette.setBrush(QPalette::Active, QPalette::Accent, highlight);
+	palette.setBrush(QPalette::Inactive, QPalette::Accent, highlight);
+	palette.setBrush(QPalette::Disabled, QPalette::Accent, disabledHighlight);
+#endif
+	palette.setBrush(QPalette::PlaceholderText, placeholder);
+
+	return palette;
 }

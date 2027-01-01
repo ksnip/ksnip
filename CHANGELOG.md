@@ -12,6 +12,8 @@
 * Fixed: User not prompted to save when a capture is requested through the running instance without tabs. ([#357](https://github.com/ksnip/ksnip/issues/357))
 * Fixed: Unicode characters in About dialog use wrong encoding. ([#883](https://github.com/ksnip/ksnip/issues/883))
 * Fixed: setDesktopFileName uses a file ending with .desktop. ([#1174](https://github.com/ksnip/ksnip/issues/1174))
+* Fixed: On Windows, renaming an image opened from a path with backslashes could move it to another folder.
+* Fixed: Renaming an image failed or changed the wrong part of the path when its name also occurred elsewhere in the path, e.g. `shot/shot.png`.
 * New kImageAnnotator: Allow copying items between tabs. ([#318](https://github.com/ksnip/kImageAnnotator/issues/318))
 * New kImageAnnotator: CTRL + A does not select all text typed. ([#198](https://github.com/ksnip/kImageAnnotator/issues/198))
 * New kImageAnnotator: Open text edit mode when double-click on textbox figure in Text tool. ([#180](https://github.com/ksnip/kImageAnnotator/issues/180))

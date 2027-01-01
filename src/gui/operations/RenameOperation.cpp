@@ -83,8 +83,9 @@ QString RenameOperation::getNewFilename() const
 bool RenameOperation::rename(const QString &newFilename)
 {
 	auto oldFilename = PathHelper::extractFilename(mPathToImageSource);
+	auto filenamePosition = mPathToImageSource.length() - PathHelper::extractFilenameWithFormat(mPathToImageSource).length();
 	auto newPathToImageSource = mPathToImageSource;
-	newPathToImageSource.replace(oldFilename, newFilename);
+	newPathToImageSource.replace(filenamePosition, oldFilename.length(), newFilename);
 
 	QFile file(mPathToImageSource);
 	auto renameSuccessful = file.rename(newPathToImageSource);

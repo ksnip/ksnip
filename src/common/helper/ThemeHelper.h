@@ -32,6 +32,7 @@ public:
 
 private:
 	static QPalette darkFusionPalette();
+	static QPalette lightFusionPalette();
 };
 
 #endif //KSNIP_THEMEHELPER_H

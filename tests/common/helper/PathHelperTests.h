@@ -33,10 +33,12 @@ private slots:
     void IsPipePath_Should_ReturnFalse_When_PathIsNull();
     void IsPipePath_Should_ReturnFalse_When_PathIsEmpty();
     void ExtractParentDirectory_Should_ReturnStringWithParentDirectoryPath();
+    void ExtractParentDirectory_Should_ReturnStringWithParentDirectoryPath_When_PathHasNativeSeparators();
     void ExtractFilename_Should_ReturnStringWithFilenameWithoutFormat_When_FormatExists();
     void ExtractFilename_Should_ReturnStringWithFilenameWithoutFormat_When_NoFormatExists();
     void ExtractFilenameWithFormat_Should_ReturnStringWithFilenameWithFormat_When_FormatExists();
     void ExtractFilenameWithFormat_Should_ReturnStringWithFilenameWithFormat_When_NoFormatExists();
+    void ExtractFilenameWithFormat_Should_ReturnStringWithFilenameWithFormat_When_PathHasNativeSeparators();
     void ExtractFormat_Should_ReturnWithFormat_When_FormatExists();
     void ExtractFormat_Should_ReturnEmptyString_When_NoFormatExists();
 };

@@ -37,7 +37,7 @@ bool PathHelper::isTempDirectory(const QString &path)
 
 QString PathHelper::extractParentDirectory(const QString& path)
 {
-    return path.section(QLatin1Char('/'), 0, -2);
+    return QDir::fromNativeSeparators(path).section(QLatin1Char('/'), 0, -2);
 }
 
 QString PathHelper::extractFilename(const QString& path)
@@ -52,7 +52,7 @@ QString PathHelper::extractFilename(const QString& path)
 
 QString PathHelper::extractFilenameWithFormat(const QString &path)
 {
-	return path.section(QLatin1Char('/'), -1);
+	return QDir::fromNativeSeparators(path).section(QLatin1Char('/'), -1);
 }
 
 QString PathHelper::extractFormat(const QString& path)

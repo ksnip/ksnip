@@ -107,6 +107,18 @@ void PathHelperTests::ExtractParentDirectory_Should_ReturnStringWithParentDirect
     QCOMPARE(result, expected);
 }
 
+void PathHelperTests::ExtractParentDirectory_Should_ReturnStringWithParentDirectoryPath_When_PathHasNativeSeparators()
+{
+	// arrange
+	auto expected = QStringLiteral("/theRoot/theHome/myHome");
+
+	// act
+	auto result = PathHelper::extractParentDirectory(QDir::toNativeSeparators(expected + QStringLiteral("/theFile.me")));
+
+	// assert
+	QCOMPARE(result, expected);
+}
+
 void PathHelperTests::ExtractFilename_Should_ReturnStringWithFilenameWithoutFormat_When_FormatExists()
 {
 	// arrange
@@ -153,6 +165,18 @@ void PathHelperTests::ExtractFilenameWithFormat_Should_ReturnStringWithFilenameW
 
 	// assert
     QCOMPARE(result, expected);
+}
+
+void PathHelperTests::ExtractFilenameWithFormat_Should_ReturnStringWithFilenameWithFormat_When_PathHasNativeSeparators()
+{
+	// arrange
+	auto expected = QStringLiteral("theFile.me");
+
+	// act
+	auto result = PathHelper::extractFilenameWithFormat(QDir::toNativeSeparators(QStringLiteral("/theRoot/theHome/myHome/") + expected));
+
+	// assert
+	QCOMPARE(result, expected);
 }
 
 void PathHelperTests::ExtractFormat_Should_ReturnWithFormat_When_FormatExists()
